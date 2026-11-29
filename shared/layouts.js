@@ -39,6 +39,7 @@ const TYPES = {
     chromedial: [],
     chromedash: [],
     klassikdash: ['geo'],
+    kartedash: ['geo'],
     meter: ['signal', 'min', 'max'],
     gmeter: [],
     tiles: ['tiles'],

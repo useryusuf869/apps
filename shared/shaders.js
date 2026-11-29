@@ -1687,6 +1687,104 @@ const LAMBO = lamboBuild({}, null);
 // The Klassik theme: a 1980s BMW cluster (two round dials, the little gauges between them and the lamp strips) in ONE
 // opaque effect layer, drawn after a photo of the real thing. Static geometry is literal (see the Lamboshader's note:
 // the car's GPU takes only a few uniform vectors), the live values are u_v = (speed, rpm, fuel, coolant), each 0..1.
+
+/**
+ * The "Karte" theme: two round BMW-style dials in the lower corners (dark translucent face, white rim and ticks, orange
+ * progress arc, red zone, thin needle), everything between them transparent so the map layer below shows through, like
+ * Audi's virtual cockpit. One effect layer (GLSL ES 1.00). Output is straight alpha (dark faces keep it forgiving).
+ */
+function karteBuild(w) {
+    const g = w.geo || {};
+    const F = (v) => (Math.round(v * 100) / 100).toFixed(2);
+    const ox = w.x || 0, oy = w.y || 0;
+    const S = g.s || [262, 495], T = g.t || [1658, 495], R = g.R || 215;
+    const V2 = (x, y) => 'vec2(' + F(x - ox) + ',' + F(y - oy) + ')';
+    return `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec4 u_v;          // speed 0..1 (0..300), rpm 0..1 (0..7000)
+const float PI = 3.14159265359;
+const float A0 = -2.356;   // -135 degrees
+const float SW = 4.19;     // 240 degrees
+
+void over(inout vec3 c, inout float a, vec3 s, float sa) {
+    float a2 = sa + a * (1.0 - sa);
+    c = (s * sa + c * a * (1.0 - sa)) / max(a2, 0.0001);
+    a = a2;
+}
+float segd(vec2 p, vec2 a, vec2 b) {
+    vec2 pa = p - a, ba = b - a;
+    float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+    return length(pa - ba * h);
+}
+// angle of p measured clockwise from 12 o'clock, minus A0, wrapped to 0..2PI
+float relAng(vec2 p) {
+    return mod(atan(p.x, p.y) - A0 + 4.0 * PI, 2.0 * PI);
+}
+void dial(inout vec3 c, inout float a, vec2 p, float R, float v, float steps, float every, float redFrom) {
+    float d = length(p);
+    if (d > R + 4.0) return;
+    // translucent dark face with a darker rim band, so BMW's own dials underneath stay hidden
+    float face = clamp(R - d + 0.5, 0.0, 1.0);
+    float fa = 0.80 - 0.18 * clamp(1.0 - d / (R * 0.55), 0.0, 1.0);
+    over(c, a, vec3(0.01, 0.01, 0.012), face * fa);
+    // white rim
+    float rim = clamp(2.3 - abs(d - (R - 2.5)), 0.0, 1.0);
+    over(c, a, vec3(0.92), rim * 0.95);
+    float rel = relAng(p);
+    float sweepOk = step(rel, SW + 0.02);
+    // orange track and progress arc
+    float ring = clamp(5.5 - abs(d - R * 0.835), 0.0, 1.0);
+    float prog = step(rel, SW * v);
+    vec3 oc = vec3(0.93, 0.42, 0.10);
+    over(c, a, oc, ring * sweepOk * (0.22 + 0.78 * prog));
+    if (redFrom >= 0.0) {
+        float rr = step(SW * redFrom, rel) * sweepOk;
+        over(c, a, vec3(0.86, 0.10, 0.08), clamp(5.5 - abs(d - R * 0.835), 0.0, 1.0) * rr);
+    }
+    // ticks
+    float k = floor(rel / SW * steps + 0.5);
+    if (rel < SW + 0.06 && k <= steps) {
+        float ta = A0 + k / steps * SW;
+        vec2 dir = vec2(sin(ta), cos(ta));
+        bool major = mod(k, every) < 0.5;
+        float len = major ? R * 0.105 : R * 0.055;
+        float wid = major ? R * 0.011 : R * 0.006;
+        vec2 pa = p - dir * (R * 0.935 - len);
+        vec2 ba = dir * len;
+        float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+        float dd = length(pa - ba * h) - wid;
+        vec3 tc = (redFrom >= 0.0 && k / steps >= redFrom) ? vec3(0.92, 0.12, 0.10) : vec3(0.95);
+        over(c, a, tc, clamp(0.5 - dd, 0.0, 1.0));
+    }
+    // needle with a soft shadow
+    float na = A0 + SW * v;
+    vec2 nd = vec2(sin(na), cos(na));
+    float ds = segd(p - vec2(4.0, -5.0), nd * (-R * 0.10), nd * (R * 0.80)) - 2.0;
+    over(c, a, vec3(0.0), clamp(1.0 - ds * 0.5, 0.0, 1.0) * 0.35);
+    float dn = segd(p, nd * (-R * 0.10), nd * (R * 0.80)) - 2.2;
+    over(c, a, vec3(1.0, 0.66, 0.12), clamp(0.5 - dn, 0.0, 1.0));
+    float hub = clamp(R * 0.06 + 0.5 - d, 0.0, 1.0);
+    over(c, a, vec3(0.10, 0.10, 0.12), hub);
+}
+
+void main() {
+    vec2 p = v_uv * u_size;
+    vec3 c = vec3(0.0);
+    float a = 0.0;
+    vec2 s = ${V2(S[0], S[1])};
+    vec2 t = ${V2(T[0], T[1])};
+    float R = ${F(R)};
+    dial(c, a, vec2(p.x - s.x, s.y - p.y), R, u_v.x, 30.0, 6.0, -1.0);
+    dial(c, a, vec2(p.x - t.x, t.y - p.y), R, u_v.y, 14.0, 2.0, 0.929);
+    gl_FragColor = vec4(c, a);
+}
+`;
+}
 function klassikBuild(w) {
     const g = w.geo || {}, ox = w.x || 0, oy = w.y || 0;
     const F = (v) => (Math.round(v * 100) / 100).toFixed(2);
@@ -2109,4 +2207,4 @@ void main() {
 }
 `;
 
-module.exports = { chromedash: CHROMEDASH, chromedial: CHROMEDIAL, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, synth: SYNTH, lambo: LAMBO, lamboBuild: lamboBuild, klassik: klassikBuild({}), klassikBuild: klassikBuild, lamboarc: LAMBOARC };
+module.exports = { chromedash: CHROMEDASH, chromedial: CHROMEDIAL, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, synth: SYNTH, lambo: LAMBO, lamboBuild: lamboBuild, klassik: klassikBuild({}), klassikBuild: klassikBuild, karteBuild: karteBuild, lamboarc: LAMBOARC };

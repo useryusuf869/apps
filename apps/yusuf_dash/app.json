@@ -2,7 +2,7 @@
   "id": "yusuf_dash",
   "title": "Yusuf Dash",
   "description": "Yusufs eigene Dash-App: Tacho-Themes (u.a. Synthwave) und der Synthwave-Dash für den Mittelbildschirm in einer App",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "vendor": "custom",
   "loggingId": "YDA1",
   "iconGlyph": "YDA",
@@ -121,6 +121,10 @@
           "Klassik (BMW 80er)"
         ],
         [
+          "karte",
+          "Karte (BMW + Kartenhintergrund)"
+        ],
+        [
           "grid",
           "Kalibrierraster"
         ],
@@ -161,6 +165,10 @@
         [
           "klassik",
           "Klassik"
+        ],
+        [
+          "karte",
+          "Karte"
         ]
       ]
     },
@@ -189,6 +197,10 @@
         [
           "klassik",
           "Klassik"
+        ],
+        [
+          "karte",
+          "Karte"
         ]
       ]
     },
@@ -217,6 +229,10 @@
         [
           "klassik",
           "Klassik"
+        ],
+        [
+          "karte",
+          "Karte"
         ]
       ]
     },
@@ -905,6 +921,10 @@
         [
           "klassik",
           "Klassik"
+        ],
+        [
+          "karte",
+          "Karte"
         ]
       ]
     }
