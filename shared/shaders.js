@@ -1711,77 +1711,69 @@ const float PI = 3.14159265359;
 const float A0 = -2.356;   // -135 degrees
 const float SW = 4.19;     // 240 degrees
 
-void over(inout vec3 c, inout float a, vec3 s, float sa) {
-    float a2 = sa + a * (1.0 - sa);
-    c = (s * sa + c * a * (1.0 - sa)) / max(a2, 0.0001);
-    a = a2;
+// d under s (straight alpha), s has colour sc and coverage sa
+vec4 over(vec4 d, vec3 sc, float sa) {
+    float a2 = sa + d.a * (1.0 - sa);
+    vec3 c = (sc * sa + d.rgb * d.a * (1.0 - sa)) / max(a2, 0.0001);
+    return vec4(c, a2);
 }
 float segd(vec2 p, vec2 a, vec2 b) {
-    vec2 pa = p - a, ba = b - a;
+    vec2 pa = p - a;
+    vec2 ba = b - a;
     float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
     return length(pa - ba * h);
 }
-// angle of p measured clockwise from 12 o'clock, minus A0, wrapped to 0..2PI
-float relAng(vec2 p) {
-    return mod(atan(p.x, p.y) - A0 + 4.0 * PI, 2.0 * PI);
-}
-void dial(inout vec3 c, inout float a, vec2 p, float R, float v, float steps, float every, float redFrom) {
+vec4 dial(vec2 p, float R, float v, float steps, float every, float redFrom) {
+    vec4 o = vec4(0.0);
     float d = length(p);
-    if (d > R + 4.0) return;
-    // translucent dark face with a darker rim band, so BMW's own dials underneath stay hidden
+    float rel = mod(atan(p.x, p.y) - A0 + 4.0 * PI, 2.0 * PI);
+    // translucent dark face, so BMW's own dials underneath stay hidden
     float face = clamp(R - d + 0.5, 0.0, 1.0);
     float fa = 0.80 - 0.18 * clamp(1.0 - d / (R * 0.55), 0.0, 1.0);
-    over(c, a, vec3(0.01, 0.01, 0.012), face * fa);
+    o = over(o, vec3(0.01, 0.01, 0.012), face * fa);
     // white rim
-    float rim = clamp(2.3 - abs(d - (R - 2.5)), 0.0, 1.0);
-    over(c, a, vec3(0.92), rim * 0.95);
-    float rel = relAng(p);
-    float sweepOk = step(rel, SW + 0.02);
-    // orange track and progress arc
+    o = over(o, vec3(0.92), clamp(2.3 - abs(d - (R - 2.5)), 0.0, 1.0) * 0.95);
+    // orange track and progress arc, red zone
     float ring = clamp(5.5 - abs(d - R * 0.835), 0.0, 1.0);
+    float sweepOk = step(rel, SW + 0.02);
     float prog = step(rel, SW * v);
-    vec3 oc = vec3(0.93, 0.42, 0.10);
-    over(c, a, oc, ring * sweepOk * (0.22 + 0.78 * prog));
-    if (redFrom >= 0.0) {
-        float rr = step(SW * redFrom, rel) * sweepOk;
-        over(c, a, vec3(0.86, 0.10, 0.08), clamp(5.5 - abs(d - R * 0.835), 0.0, 1.0) * rr);
-    }
+    o = over(o, vec3(0.93, 0.42, 0.10), ring * sweepOk * (0.22 + 0.78 * prog));
+    float red = step(SW * redFrom, rel) * step(0.0, redFrom) * sweepOk;
+    o = over(o, vec3(0.86, 0.10, 0.08), ring * red);
     // ticks
     float k = floor(rel / SW * steps + 0.5);
-    if (rel < SW + 0.06 && k <= steps) {
-        float ta = A0 + k / steps * SW;
-        vec2 dir = vec2(sin(ta), cos(ta));
-        bool major = mod(k, every) < 0.5;
-        float len = major ? R * 0.105 : R * 0.055;
-        float wid = major ? R * 0.011 : R * 0.006;
-        vec2 pa = p - dir * (R * 0.935 - len);
-        vec2 ba = dir * len;
-        float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
-        float dd = length(pa - ba * h) - wid;
-        vec3 tc = (redFrom >= 0.0 && k / steps >= redFrom) ? vec3(0.92, 0.12, 0.10) : vec3(0.95);
-        over(c, a, tc, clamp(0.5 - dd, 0.0, 1.0));
-    }
+    float ta = A0 + k / steps * SW;
+    vec2 dir = vec2(sin(ta), cos(ta));
+    float major = step(mod(k, every), 0.5);
+    float len = mix(R * 0.055, R * 0.105, major);
+    float wid = mix(R * 0.006, R * 0.011, major);
+    vec2 pa = p - dir * (R * 0.935 - len);
+    vec2 ba = dir * len;
+    float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+    float dd = length(pa - ba * h) - wid;
+    float inTick = step(rel, SW + 0.06) * step(k, steps);
+    float isRed = step(0.0, redFrom) * step(redFrom, k / steps);
+    vec3 tc = mix(vec3(0.95), vec3(0.92, 0.12, 0.10), isRed);
+    o = over(o, tc, clamp(0.5 - dd, 0.0, 1.0) * inTick);
     // needle with a soft shadow
     float na = A0 + SW * v;
     vec2 nd = vec2(sin(na), cos(na));
     float ds = segd(p - vec2(4.0, -5.0), nd * (-R * 0.10), nd * (R * 0.80)) - 2.0;
-    over(c, a, vec3(0.0), clamp(1.0 - ds * 0.5, 0.0, 1.0) * 0.35);
+    o = over(o, vec3(0.0), clamp(1.0 - ds * 0.5, 0.0, 1.0) * 0.35);
     float dn = segd(p, nd * (-R * 0.10), nd * (R * 0.80)) - 2.2;
-    over(c, a, vec3(1.0, 0.66, 0.12), clamp(0.5 - dn, 0.0, 1.0));
-    float hub = clamp(R * 0.06 + 0.5 - d, 0.0, 1.0);
-    over(c, a, vec3(0.10, 0.10, 0.12), hub);
+    o = over(o, vec3(1.0, 0.66, 0.12), clamp(0.5 - dn, 0.0, 1.0));
+    o = over(o, vec3(0.10, 0.10, 0.12), clamp(R * 0.06 + 0.5 - d, 0.0, 1.0));
+    return o;
 }
 
 void main() {
     vec2 p = v_uv * u_size;
-    vec3 c = vec3(0.0);
-    float a = 0.0;
     vec2 s = ${V2(S[0], S[1])};
     vec2 t = ${V2(T[0], T[1])};
     float R = ${F(R)};
-    dial(c, a, vec2(p.x - s.x, s.y - p.y), R, u_v.x, 30.0, 6.0, -1.0);
-    dial(c, a, vec2(p.x - t.x, t.y - p.y), R, u_v.y, 14.0, 2.0, 0.929);
-    gl_FragColor = vec4(c, a);
+    vec4 l = dial(vec2(p.x - s.x, s.y - p.y), R, u_v.x, 30.0, 6.0, -1.0);
+    vec4 r = dial(vec2(p.x - t.x, t.y - p.y), R, u_v.y, 14.0, 2.0, 0.929);
+    gl_FragColor = mix(r, l, step(r.a, l.a));
 }
 `;
 }
