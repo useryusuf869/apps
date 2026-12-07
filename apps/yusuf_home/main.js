@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
 const { HomeAssistant } = require('./ha');
+const { CarTest } = require('./cartest');
 
 const ROWS = 12;
 const POLL_S = 10;
@@ -106,6 +107,8 @@ mgu.run({
 
         for (let i = 0; i < ROWS; i++) ui.onClick('ENT_' + (i + 1), () => click(i));
         ui.onClick('BTN_REFRESH', () => { ha = null; refresh(); });   // liest home.json neu
+        ui.onClick('BTN_CARTEST', () => ui.open('CARTEST'));
+        new CarTest(ctx).init().catch((e) => log.warn('Fahrzeugtest: ' + e));
 
         // nur abfragen, solange der Bildschirm offen ist
         ui.onVisible((state, on) => {

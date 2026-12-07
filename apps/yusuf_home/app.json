@@ -2,7 +2,7 @@
   "id": "yusuf_home",
   "title": "Zuhause",
   "description": "Home Assistant im iDrive: Türen, Licht, Heizung anzeigen und schalten",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "vendor": "custom",
   "loggingId": "YHOM",
   "iconGlyph": "HOM",
@@ -83,6 +83,78 @@
           "button",
           "BTN_REFRESH",
           "Aktualisieren"
+        ],
+        [
+          "button",
+          "BTN_CARTEST",
+          "Fahrzeugtest (BMW)"
+        ]
+      ]
+    },
+    {
+      "name": "CARTEST",
+      "kind": "list",
+      "title": "Fahrzeugtest",
+      "items": [
+        [
+          "text",
+          "CT_STATUS",
+          "…"
+        ],
+        [
+          "text",
+          "CT_RESULT",
+          ""
+        ],
+        [
+          "button",
+          "CT_READ",
+          "Zustand lesen"
+        ],
+        [
+          "button",
+          "CT_SEAT_ON",
+          "Sitzheizung Fahrer: Stufe 1 (30 s)"
+        ],
+        [
+          "button",
+          "CT_SEAT_OFF",
+          "Sitzheizung Fahrer: aus"
+        ],
+        [
+          "button",
+          "CT_WIN_OPEN",
+          "Fahrerfenster: 20 % auf"
+        ],
+        [
+          "button",
+          "CT_WIN_CLOSE",
+          "Fahrerfenster: schließen"
+        ],
+        [
+          "button",
+          "CT_TAIL_OPEN",
+          "Heckklappe: öffnen"
+        ],
+        [
+          "button",
+          "CT_TAIL_STOP",
+          "Heckklappe: STOPP"
+        ],
+        [
+          "button",
+          "CT_STATE_WOHNEN",
+          "Zustand: Wohnen"
+        ],
+        [
+          "button",
+          "CT_STATE_PAD",
+          "Zustand: Prüfen/Analyse"
+        ],
+        [
+          "button",
+          "CT_STATE_PARKEN",
+          "Zustand: Parken"
         ]
       ]
     }
