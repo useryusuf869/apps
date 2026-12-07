@@ -426,6 +426,8 @@ def build(app_id, language='en'):
             'userLoginRequired': False, 'backgroundPriority': 200, 'someipManifest': 'manifest.json',
         },
     }
+    if spec.get('startType'):
+        pkg['mguAppStartType'] = spec['startType']   # manually | autostart | lum (mgu-store deploy/README.md)
     if spec.get('internet'):
         pkg['mguInternet'] = True   # mgu-uplink routes this app's traffic (mgu-store PUBLISHING.md)
     json.dump(pkg, open(os.path.join(src, 'package.json'), 'w', encoding='utf-8', newline='\n'), indent=2)
