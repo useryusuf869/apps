@@ -1,0 +1,92 @@
+{
+  "id": "yusuf_home",
+  "title": "Zuhause",
+  "description": "Home Assistant im iDrive: Türen, Licht, Heizung anzeigen und schalten",
+  "version": "0.1.0",
+  "vendor": "custom",
+  "loggingId": "YHOM",
+  "iconGlyph": "HOM",
+  "internet": true,
+  "signals": {},
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "list",
+      "title": "Zuhause",
+      "items": [
+        [
+          "text",
+          "STATUS",
+          "Verbinde …"
+        ],
+        [
+          "twocol",
+          "ENT_1",
+          ""
+        ],
+        [
+          "twocol",
+          "ENT_2",
+          ""
+        ],
+        [
+          "twocol",
+          "ENT_3",
+          ""
+        ],
+        [
+          "twocol",
+          "ENT_4",
+          ""
+        ],
+        [
+          "twocol",
+          "ENT_5",
+          ""
+        ],
+        [
+          "twocol",
+          "ENT_6",
+          ""
+        ],
+        [
+          "twocol",
+          "ENT_7",
+          ""
+        ],
+        [
+          "twocol",
+          "ENT_8",
+          ""
+        ],
+        [
+          "twocol",
+          "ENT_9",
+          ""
+        ],
+        [
+          "twocol",
+          "ENT_10",
+          ""
+        ],
+        [
+          "twocol",
+          "ENT_11",
+          ""
+        ],
+        [
+          "twocol",
+          "ENT_12",
+          ""
+        ],
+        [
+          "button",
+          "BTN_REFRESH",
+          "Aktualisieren"
+        ]
+      ]
+    }
+  ],
+  "settings": [],
+  "config": {}
+}

@@ -1,0 +1,17 @@
+{
+  "url": "http://192.168.178.41:8123",
+  "token": "HIER_DEN_HOME_ASSISTANT_TOKEN_EINTRAGEN",
+  "socks": "127.0.0.1:1065",
+  "entities": [
+    { "id": "binary_sensor.eingangstur_offnung", "name": "Haustür" },
+    { "id": "light.wohnzimmer", "name": "Licht Wohnzimmer" },
+    { "id": "light.esszimmer", "name": "Licht Esszimmer" },
+    { "id": "light.kuche", "name": "Licht Küche" },
+    { "id": "light.flur", "name": "Licht Flur" },
+    { "id": "light.schlafzimmer", "name": "Licht Schlafzimmer" },
+    { "id": "climate.wohnzimmer", "name": "Heizung Wohnzimmer" },
+    { "id": "climate.schlafzimmer", "name": "Heizung Schlafzimmer" },
+    { "id": "climate.badezimmer", "name": "Heizung Bad" },
+    { "id": "switch.wohnzimmer_tv_steckdose", "name": "TV-Steckdose" }
+  ]
+}
