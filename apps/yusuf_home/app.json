@@ -2,7 +2,7 @@
   "id": "yusuf_home",
   "title": "Zuhause",
   "description": "Home Assistant im iDrive: Türen, Licht, Heizung anzeigen und schalten",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "vendor": "custom",
   "loggingId": "YHOM",
   "iconGlyph": "HOM",
@@ -100,20 +100,142 @@
         [
           "button",
           "BTN_CARTEST",
-          "Fahrzeugtest (BMW)"
+          "Fahrzeug steuern"
         ]
       ]
     },
     {
       "name": "CARTEST",
       "kind": "list",
-      "title": "Fahrzeugtest",
+      "title": "Fahrzeug",
       "items": [
         [
           "text",
-          "CT_STATUS",
+          "CT_MSG",
           ""
         ],
+        [
+          "text",
+          "CT_HD_STATUS",
+          "— Status —"
+        ],
+        [
+          "twocol",
+          "CT_ST_ZUSTAND",
+          "Zustand"
+        ],
+        [
+          "twocol",
+          "CT_ST_KLEMME",
+          "Klemme"
+        ],
+        [
+          "button",
+          "CT_READ",
+          "Aktualisieren"
+        ],
+        [
+          "text",
+          "CT_HD_SEAT",
+          "— Klima & Sitze —"
+        ],
+        [
+          "twocol",
+          "CT_SEAT_F",
+          "Sitzheizung Fahrer"
+        ],
+        [
+          "twocol",
+          "CT_SEAT_B",
+          "Sitzheizung Beifahrer"
+        ],
+        [
+          "twocol",
+          "CT_SEAT_DUR",
+          "Abschaltung"
+        ],
+        [
+          "text",
+          "CT_HD_WIN",
+          "— Fenster —"
+        ],
+        [
+          "twocol",
+          "CT_WFL",
+          "Fenster Fahrer"
+        ],
+        [
+          "twocol",
+          "CT_WFR",
+          "Fenster Beifahrer"
+        ],
+        [
+          "twocol",
+          "CT_WRL",
+          "Fenster hinten links"
+        ],
+        [
+          "twocol",
+          "CT_WRR",
+          "Fenster hinten rechts"
+        ],
+        [
+          "button",
+          "CT_WVENT",
+          "Alle lüften (15 %)"
+        ],
+        [
+          "button",
+          "CT_WCLOSE",
+          "Alle Fenster schließen"
+        ],
+        [
+          "button",
+          "CT_WSTOP",
+          "Fenster STOPP"
+        ],
+        [
+          "text",
+          "CT_HD_ROOF",
+          "— Dach —"
+        ],
+        [
+          "twocol",
+          "CT_ROOF",
+          "Panoramadach"
+        ],
+        [
+          "button",
+          "CT_ROOF_TILT",
+          "Panoramadach kippen"
+        ],
+        [
+          "twocol",
+          "CT_BLIND",
+          "Rollo"
+        ],
+        [
+          "button",
+          "CT_ROOF_STOP",
+          "Dach/Rollo STOPP"
+        ],
+        [
+          "text",
+          "CT_HD_MORE",
+          ""
+        ],
+        [
+          "button",
+          "CT_DIAG",
+          "Diagnose / Rohdaten"
+        ]
+      ]
+    },
+    {
+      "name": "DIAG",
+      "kind": "list",
+      "title": "Diagnose",
+      "items": [
         [
           "text",
           "CT_L1",
@@ -156,178 +278,8 @@
         ],
         [
           "button",
-          "CT_READ",
-          "Zustand lesen"
-        ],
-        [
-          "button",
-          "CT_SEAT_DUR",
-          "Dauer Sitzheizung: dauerhaft"
-        ],
-        [
-          "button",
-          "CT_SF_1",
-          "Sitzheizung Fahrer: Stufe 1"
-        ],
-        [
-          "button",
-          "CT_SF_2",
-          "Sitzheizung Fahrer: Stufe 2"
-        ],
-        [
-          "button",
-          "CT_SF_3",
-          "Sitzheizung Fahrer: Stufe 3"
-        ],
-        [
-          "button",
-          "CT_SF_0",
-          "Sitzheizung Fahrer: aus"
-        ],
-        [
-          "button",
-          "CT_SB_1",
-          "Sitzheizung Beifahrer: Stufe 1"
-        ],
-        [
-          "button",
-          "CT_SB_2",
-          "Sitzheizung Beifahrer: Stufe 2"
-        ],
-        [
-          "button",
-          "CT_SB_3",
-          "Sitzheizung Beifahrer: Stufe 3"
-        ],
-        [
-          "button",
-          "CT_SB_0",
-          "Sitzheizung Beifahrer: aus"
-        ],
-        [
-          "button",
-          "CT_WFL_OPEN",
-          "Fenster Fahrer: auf"
-        ],
-        [
-          "button",
-          "CT_WFL_CLOSE",
-          "Fenster Fahrer: zu"
-        ],
-        [
-          "button",
-          "CT_WFR_OPEN",
-          "Fenster Beifahrer: auf"
-        ],
-        [
-          "button",
-          "CT_WFR_CLOSE",
-          "Fenster Beifahrer: zu"
-        ],
-        [
-          "button",
-          "CT_WRL_OPEN",
-          "Fenster hinten links: auf"
-        ],
-        [
-          "button",
-          "CT_WRL_CLOSE",
-          "Fenster hinten links: zu"
-        ],
-        [
-          "button",
-          "CT_WRR_OPEN",
-          "Fenster hinten rechts: auf"
-        ],
-        [
-          "button",
-          "CT_WRR_CLOSE",
-          "Fenster hinten rechts: zu"
-        ],
-        [
-          "button",
-          "CT_WALL_CLOSE",
-          "Alle Fenster: zu"
-        ],
-        [
-          "button",
-          "CT_WALL_15",
-          "Alle Fenster: 15 % auf"
-        ],
-        [
-          "button",
-          "CT_WIN_STOP",
-          "Fenster: STOPP"
-        ],
-        [
-          "button",
-          "CT_ROOF_TILT",
-          "Panoramadach: kippen"
-        ],
-        [
-          "button",
-          "CT_ROOF_OPEN",
-          "Panoramadach: öffnen"
-        ],
-        [
-          "button",
-          "CT_ROOF_CLOSE",
-          "Panoramadach: schließen"
-        ],
-        [
-          "button",
-          "CT_ROOF_CLOSE2",
-          "Panoramadach: schließen (Weg 2)"
-        ],
-        [
-          "button",
-          "CT_ROOF_STOP",
-          "Dach/Rollo: STOPP"
-        ],
-        [
-          "button",
-          "CT_BLIND_OPEN",
-          "Rollo: öffnen"
-        ],
-        [
-          "button",
-          "CT_BLIND_CLOSE",
-          "Rollo: schließen"
-        ],
-        [
-          "button",
-          "CT_ROOF_STOP2",
-          "Dach/Rollo: STOPP"
-        ],
-        [
-          "button",
-          "CT_TAIL_SERIES",
-          "Heckklappe: Testreihe (alle Wege)"
-        ],
-        [
-          "button",
-          "CT_TAIL_SMO",
-          "Heckklappe: öffnen (Taster)"
-        ],
-        [
-          "button",
-          "CT_TAIL_OPEN",
-          "Heckklappe: Antrieb auf"
-        ],
-        [
-          "button",
-          "CT_TAIL_CLOSE",
-          "Heckklappe: schließen"
-        ],
-        [
-          "button",
-          "CT_TAIL_BTN",
-          "Heckklappe: Taster simulieren"
-        ],
-        [
-          "button",
-          "CT_TAIL_STOP",
-          "Heckklappe: STOPP"
+          "CT_DIAG_READ",
+          "Status lesen"
         ]
       ]
     }
