@@ -36,9 +36,11 @@ const bytes = (a) => (a || []).map((x) => hex(x)).join(' ');
 
 function verdict(uds) {
     if (!uds) return 'keine Antwort (Timeout)';
-    if (uds[0] === 0x7F) return 'abgelehnt: ' + (NRC[uds[2]] || ('NRC ' + hex(uds[2])));
-    return 'OK (' + bytes(uds.slice(0, 8)) + ')';
+    if (uds[0] === 0x7F) return 'ABGELEHNT ' + hex(uds[2]) + ' ' + (NRC[uds[2]] || '');
+    return 'OK ' + bytes(uds.slice(0, 6));
 }
+// Zustandswechsel: wie ein Werkstatttester erst die erweiterte Sitzung (10 03) öffnen
+const NEEDS_SESSION = { CT_STATE_WOHNEN: 1, CT_STATE_PAD: 1, CT_STATE_PARKEN: 1 };
 
 class CarTest {
     constructor(ctx) {
@@ -68,6 +70,10 @@ class CarTest {
         return [0x1, 0x2, 0x3, 0x5, 0x7].indexOf(this.pwf) >= 0 && Date.now() - this.pwfAt < 120000;
     }
 
+    async lines(arr) {
+        for (let i = 1; i <= 6; i++) await this.show('CT_L' + i, arr[i - 1] || '');
+    }
+
     async show(name, text) { try { await this.ui.text(name, text); } catch (e) { this.log.warn(name + ': ' + e); } }
 
     async req(target, sid, data, timeoutMs) {
@@ -95,8 +101,8 @@ class CarTest {
             out.push('Heckklappe-SG ' + await idx(HKFM));
             out.push('Sitzmodul F ' + await idx(FAS));
             out.push('Stand: ' + (this.speed === null ? 'unbekannt' : this.speed.toFixed(1) + ' km/h'));
-            await this.show('CT_STATUS', out.slice(0, 3).join(' · '));
-            await this.show('CT_RESULT', out.slice(3).join(' · '));
+            await this.lines(out);
+            await this.show('CT_STATUS', 'Gelesen.');
         } catch (e) {
             await this.show('CT_STATUS', 'Fehler: ' + e.message);
         } finally { this.busy = false; }
@@ -115,11 +121,23 @@ class CarTest {
         this.busy = true;
         try {
             await this.show('CT_STATUS', 'Sende: ' + label);
+            const out = [label];
+            if (NEEDS_SESSION[key]) {
+                const ses = await this.req(target, 0x10, [0x03], 4000);
+                out.push('Sitzung 10 03: ' + verdict(ses));
+            }
             const u = await this.req(target, sid, data, 6000);
-            await this.show('CT_RESULT', label + ': ' + verdict(u));
-            await this.show('CT_STATUS', 'Fertig. Ergebnis unten.');
+            out.push('Antwort: ' + verdict(u));
+            if (NEEDS_SESSION[key]) {
+                await new Promise((r) => setTimeout(r, 1500));
+                const z = await this.req(BDC, 0x22, [0x25, 0x31]);
+                if (z && z[0] === 0x62) { this.pwf = z[3] & 0x0F; this.pwfAt = Date.now(); }
+                out.push('Zustand jetzt: ' + (z && z[0] === 0x62 ? (PWF[z[3] & 0x0F] || hex(z[3])) : verdict(z)));
+            }
+            await this.lines(out);
+            await this.show('CT_STATUS', 'Fertig.');
         } catch (e) {
-            await this.show('CT_RESULT', label + ': Fehler ' + e.message);
+            await this.lines([label, 'Fehler: ' + e.message]);
         } finally { this.busy = false; }
     }
 }
