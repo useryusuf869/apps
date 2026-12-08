@@ -42,6 +42,7 @@ ACTIONS.CT_TAIL_SMO = ['Heckklappe öffnen (wie Taster)', BDC, 0x31, [0x01, 0xAA
 ACTIONS.CT_TAIL_OPEN = ['Heckklappe Antrieb auf', HKFM, 0x2E, [0xD2, 0x48, 0x00, 0x01]];
 ACTIONS.CT_TAIL_CLOSE = ['Heckklappe schließen', HKFM, 0x2E, [0xD2, 0x48, 0x00, 0x02]];
 ACTIONS.CT_TAIL_STOP = ['Heckklappe STOPP', HKFM, 0x2E, [0xD2, 0x48, 0x00, 0x00]];
+ACTIONS.CT_TAIL_SERIES = ['Heckklappe Testreihe', BDC, 0x31, [0x01, 0xAA, 0x80]];
 ACTIONS.CT_TAIL_BTN = ['Heckklappe: Taster außen simulieren', BDC, 0x2F, [0x50, 0x33, 0x03, 0x01]];
 NO_CONFIRM.CT_TAIL_STOP = 1; NO_CONFIRM.CT_WIN_STOP = 1; NO_CONFIRM.CT_ROOF_STOP = 1;
 // STOPP-Befehle dürfen auch senden, während ein anderer Befehl noch läuft
@@ -58,7 +59,7 @@ const bytes = (a) => (a || []).map((x) => hex(x)).join(' ');
 function verdict(uds) {
     if (!uds) return 'keine Antwort (Timeout)';
     if (uds[0] === 0x7F) return 'ABGELEHNT ' + hex(uds[2]) + ' ' + (NRC[uds[2]] || '');
-    return 'OK ' + bytes(uds.slice(0, 6));
+    return 'OK ' + bytes(uds.slice(0, 8));
 }
 // Bei diesen Ablehnungen einmal mit Werkstatt-Sitzung (10 03) wiederholen
 const SESSION_NRC = { 0x22: 1, 0x31: 1, 0x7E: 1, 0x7F: 1 };
@@ -238,6 +239,20 @@ class CarTest {
             await this.show('CT_STATUS', 'Sende: ' + label);
             const out = [label];
             await this.send(target, sid, data, out);
+            if (key === 'CT_TAIL_SERIES') {
+                // 2) mit Werkstatt-Sitzung: SmartOpener-Simulation, danach Ergebnis abfragen
+                out.push('Sitzung: ' + verdict(await this.req(BDC, 0x10, [0x03], 4000)));
+                out.push('AA80 mit Sitzung: ' + verdict(await this.req(BDC, 0x31, [0x01, 0xAA, 0x80], 6000)));
+                await sleep(1500);
+                out.push('AA80 Ergebnis: ' + verdict(await this.req(BDC, 0x31, [0x03, 0xAA, 0x80], 4000)));
+                // 3) Innen-Taster Heckklappe (Fahrertür) simulieren
+                out.push('Innen-Taster: ' + verdict(await this.req(BDC, 0x2F, [0x50, 0x34, 0x03, 0x01], 4000)));
+                await sleep(600);
+                await this.req(BDC, 0x2F, [0x50, 0x34, 0x00], 4000);
+                // 4) Antrieb mit Sitzung am Heckklappen-SG
+                out.push('HKFM Sitzung: ' + verdict(await this.req(HKFM, 0x10, [0x03], 4000)));
+                out.push('Antrieb auf: ' + verdict(await this.req(HKFM, 0x2E, [0xD2, 0x48, 0x00, 0x01], 4000)));
+            }
             if (key === 'CT_TAIL_BTN') {
                 await new Promise((r) => setTimeout(r, 600));
                 const rel = await this.req(BDC, 0x2F, [0x50, 0x33, 0x00], 4000);

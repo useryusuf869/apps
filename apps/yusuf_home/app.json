@@ -2,7 +2,7 @@
   "id": "yusuf_home",
   "title": "Zuhause",
   "description": "Home Assistant im iDrive: Türen, Licht, Heizung anzeigen und schalten",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "vendor": "custom",
   "loggingId": "YHOM",
   "iconGlyph": "HOM",
@@ -298,6 +298,11 @@
           "button",
           "CT_ROOF_STOP2",
           "Dach/Rollo: STOPP"
+        ],
+        [
+          "button",
+          "CT_TAIL_SERIES",
+          "Heckklappe: Testreihe (alle Wege)"
         ],
         [
           "button",
