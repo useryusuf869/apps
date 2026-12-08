@@ -1,0 +1,45 @@
+# BMW G21 - Steuerung über die Auto-App (yusuf_home).
+# Einbinden: diese Datei nach  <config>/packages/bmw-package.yaml  legen und in
+# configuration.yaml sicherstellen:
+#   homeassistant:
+#     packages: !include_dir_named packages
+# danach Home Assistant neu starten.
+#
+# Die sensor.bmw_*  (Rückmeldungen aus dem Auto) legt die App selbst an – hier nicht nötig.
+
+input_select:
+  bmw_sitz_fahrer:
+    name: Sitzheizung Fahrer
+    options: [Aus, Stufe 1, Stufe 2, Stufe 3]
+    initial: Aus
+    icon: mdi:car-seat-heater
+  bmw_sitz_beifahrer:
+    name: Sitzheizung Beifahrer
+    options: [Aus, Stufe 1, Stufe 2, Stufe 3]
+    initial: Aus
+    icon: mdi:car-seat-heater
+  bmw_abschaltung:
+    name: Abschaltung Sitzheizung
+    options: [dauerhaft, 10 Min, 30 Min, 1 Std]
+    initial: 10 Min
+    icon: mdi:timer-outline
+
+input_button:
+  bmw_aktualisieren: {name: Fahrzeug aktualisieren, icon: mdi:refresh}
+  bmw_fenster_fahrer_auf: {name: Fenster Fahrer auf, icon: mdi:arrow-up-bold}
+  bmw_fenster_fahrer_zu: {name: Fenster Fahrer zu, icon: mdi:arrow-down-bold}
+  bmw_fenster_beifahrer_auf: {name: Fenster Beifahrer auf, icon: mdi:arrow-up-bold}
+  bmw_fenster_beifahrer_zu: {name: Fenster Beifahrer zu, icon: mdi:arrow-down-bold}
+  bmw_fenster_hinten_links_auf: {name: Fenster hinten links auf, icon: mdi:arrow-up-bold}
+  bmw_fenster_hinten_links_zu: {name: Fenster hinten links zu, icon: mdi:arrow-down-bold}
+  bmw_fenster_hinten_rechts_auf: {name: Fenster hinten rechts auf, icon: mdi:arrow-up-bold}
+  bmw_fenster_hinten_rechts_zu: {name: Fenster hinten rechts zu, icon: mdi:arrow-down-bold}
+  bmw_fenster_luften: {name: Alle Fenster lüften 15%, icon: mdi:weather-windy}
+  bmw_fenster_alle_zu: {name: Alle Fenster schließen, icon: mdi:window-closed-variant}
+  bmw_fenster_stopp: {name: Fenster STOPP, icon: mdi:stop-circle}
+  bmw_dach_auf: {name: Panoramadach auf, icon: mdi:arrow-up-bold}
+  bmw_dach_zu: {name: Panoramadach zu, icon: mdi:arrow-down-bold}
+  bmw_dach_kippen: {name: Panoramadach kippen, icon: mdi:angle-acute}
+  bmw_dach_stopp: {name: Dach/Rollo STOPP, icon: mdi:stop-circle}
+  bmw_rollo_auf: {name: Rollo auf, icon: mdi:arrow-up-bold}
+  bmw_rollo_zu: {name: Rollo zu, icon: mdi:arrow-down-bold}

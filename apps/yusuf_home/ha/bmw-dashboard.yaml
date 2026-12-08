@@ -1,0 +1,62 @@
+# BMW-Seite für Home Assistant.
+# Einrichten: Einstellungen -> Dashboards -> Dashboard hinzufügen -> "Neues Dashboard",
+# dann oben rechts Stift -> Drei-Punkte-Menü -> "Raw-Konfigurationseditor" -> alles durch das hier ersetzen.
+title: BMW
+views:
+  - title: BMW
+    path: bmw
+    icon: mdi:car-sports
+    cards:
+      - type: entities
+        title: Status
+        show_header_toggle: false
+        entities:
+          - {entity: sensor.bmw_zustand, name: Zustand}
+          - {entity: sensor.bmw_klemme, name: Klemme}
+          - {entity: sensor.bmw_verbindung, name: Letzte Rückmeldung}
+          - {entity: input_button.bmw_aktualisieren, name: Aktualisieren}
+      - type: entities
+        title: Sitzheizung
+        show_header_toggle: false
+        entities:
+          - {entity: input_select.bmw_sitz_fahrer, name: Fahrer}
+          - {entity: input_select.bmw_sitz_beifahrer, name: Beifahrer}
+          - {entity: input_select.bmw_abschaltung, name: Abschaltung}
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - {type: button, entity: input_button.bmw_fenster_fahrer_auf, name: Fahrer auf}
+          - {type: button, entity: input_button.bmw_fenster_beifahrer_auf, name: Beifahrer auf}
+          - {type: button, entity: input_button.bmw_fenster_luften, name: Lüften 15%}
+          - {type: button, entity: input_button.bmw_fenster_fahrer_zu, name: Fahrer zu}
+          - {type: button, entity: input_button.bmw_fenster_beifahrer_zu, name: Beifahrer zu}
+          - {type: button, entity: input_button.bmw_fenster_alle_zu, name: Alle zu}
+          - {type: button, entity: input_button.bmw_fenster_hinten_links_auf, name: H. links auf}
+          - {type: button, entity: input_button.bmw_fenster_hinten_rechts_auf, name: H. rechts auf}
+          - {type: button, entity: input_button.bmw_fenster_stopp, name: STOPP, icon: mdi:stop-circle}
+          - {type: button, entity: input_button.bmw_fenster_hinten_links_zu, name: H. links zu}
+          - {type: button, entity: input_button.bmw_fenster_hinten_rechts_zu, name: H. rechts zu}
+      - type: glance
+        title: Fenster-Status
+        columns: 4
+        entities:
+          - {entity: sensor.bmw_fenster_fahrer, name: Fahrer}
+          - {entity: sensor.bmw_fenster_beifahrer, name: Beifahrer}
+          - {entity: sensor.bmw_fenster_hinten_links, name: H. links}
+          - {entity: sensor.bmw_fenster_hinten_rechts, name: H. rechts}
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - {type: button, entity: input_button.bmw_dach_auf, name: Dach auf}
+          - {type: button, entity: input_button.bmw_dach_zu, name: Dach zu}
+          - {type: button, entity: input_button.bmw_dach_kippen, name: Dach kippen}
+          - {type: button, entity: input_button.bmw_rollo_auf, name: Rollo auf}
+          - {type: button, entity: input_button.bmw_rollo_zu, name: Rollo zu}
+          - {type: button, entity: input_button.bmw_dach_stopp, name: STOPP, icon: mdi:stop-circle}
+      - type: glance
+        title: Dach-Status
+        entities:
+          - {entity: sensor.bmw_dach, name: Panoramadach}
+          - {entity: sensor.bmw_rollo, name: Rollo}

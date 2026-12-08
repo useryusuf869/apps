@@ -18,6 +18,7 @@ const { HomeAssistant } = require('./ha');
 const { CarCtl } = require('./carctl');
 const { CarTest } = require('./cartest');
 const { CarDash } = require('./cardash');
+const { HaBridge } = require('./habridge');
 
 const ROWS = 12;
 const POLL_S = 10;
@@ -114,6 +115,12 @@ mgu.run({
         const carctl = new CarCtl(ctx);
         carctl.init()
             .then(() => { new CarDash(ctx, carctl).init(); return new CarTest(ctx, carctl).init(); })
+            .then(() => {
+                try {
+                    const bcfg = JSON.parse(fs.readFileSync(path.join(ctx.dataDir, 'home.json'), 'utf8'));
+                    if (bcfg && bcfg.url && bcfg.token) { new HaBridge(ctx, carctl, bcfg).start(4000); log.info('HA-Brücke gestartet'); }
+                } catch (e) { log.warn('HA-Brücke nicht gestartet: ' + e.message); }
+            })
             .catch((e) => log.warn('Fahrzeug: ' + e));
 
         // nur abfragen, solange der Bildschirm offen ist

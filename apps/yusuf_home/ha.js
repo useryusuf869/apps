@@ -77,6 +77,7 @@ class HomeAssistant {
     states() { return this.request('GET', '/api/states'); }
     state(id) { return this.request('GET', '/api/states/' + encodeURIComponent(id)); }
     call(domain, service, data) { return this.request('POST', '/api/services/' + domain + '/' + service, data); }
+    setState(id, state, attributes) { return this.request('POST', '/api/states/' + encodeURIComponent(id), { state: String(state), attributes: attributes || {} }); }
 }
 
 module.exports = { HomeAssistant, socksConnect };
