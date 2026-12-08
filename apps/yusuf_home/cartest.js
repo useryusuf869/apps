@@ -71,7 +71,7 @@ class CarTest {
     }
 
     async lines(arr) {
-        for (let i = 1; i <= 6; i++) await this.show('CT_L' + i, arr[i - 1] || '');
+        for (let i = 1; i <= 8; i++) await this.show('CT_L' + i, arr[i - 1] || '');
     }
 
     async show(name, text) { try { await this.ui.text(name, text); } catch (e) { this.log.warn(name + ': ' + e); } }
@@ -126,8 +126,17 @@ class CarTest {
                 const ses = await this.req(target, 0x10, [0x03], 4000);
                 out.push('Sitzung 10 03: ' + verdict(ses));
             }
-            const u = await this.req(target, sid, data, 6000);
+            let u = await this.req(target, sid, data, 6000);
             out.push('Antwort: ' + verdict(u));
+            // Längen-Suche nur für WOHNEN und nur, wenn das Auto schon in Wohnen ist (ändert dann nichts)
+            if (key === 'CT_STATE_WOHNEN' && u && u[0] === 0x7F && u[2] === 0x13 && this.pwf === 0x5) {
+                const variants = [[0x05, 0x00], [0x00, 0x05], [0x05, 0x00, 0x00, 0x00], [0x00, 0x00, 0x00, 0x05]];
+                for (const v of variants) {
+                    u = await this.req(target, sid, [0x01, 0x10, 0x31].concat(v), 6000);
+                    out.push(bytes(v) + ': ' + verdict(u));
+                    if (!(u && u[0] === 0x7F && u[2] === 0x13)) break;
+                }
+            }
             if (NEEDS_SESSION[key]) {
                 await new Promise((r) => setTimeout(r, 1500));
                 const z = await this.req(BDC, 0x22, [0x25, 0x31]);

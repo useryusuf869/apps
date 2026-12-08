@@ -2,7 +2,7 @@
   "id": "yusuf_home",
   "title": "Zuhause",
   "description": "Home Assistant im iDrive: Türen, Licht, Heizung anzeigen und schalten",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "vendor": "custom",
   "loggingId": "YHOM",
   "iconGlyph": "HOM",
@@ -142,6 +142,16 @@
         [
           "text",
           "CT_L6",
+          ""
+        ],
+        [
+          "text",
+          "CT_L7",
+          ""
+        ],
+        [
+          "text",
+          "CT_L8",
           ""
         ],
         [
