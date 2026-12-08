@@ -104,6 +104,7 @@ class CarCtl {
     }
 
     cycleDur() { this.dur = (this.dur + 1) % DURATIONS.length; this._emit({ what: 'dur' }); return this.durText(); }
+    setDur(i) { this.dur = ((i % DURATIONS.length) + DURATIONS.length) % DURATIONS.length; this._emit({ what: 'dur' }); return this.durText(); }
 
     // -------- Sitzheizung (simulierte Klima-Taste) --------
     async seatLevelRead(seat) {
@@ -135,6 +136,22 @@ class CarCtl {
             this.seatLvl[seat] = st.level;
             return { level: st.level };
         } finally { this.busy = false; }
+    }
+    // Direkt auf eine Stufe (0..3) stellen; plant Abschaltung je nach Dauer
+    async seatSet(seat, level) {
+        if (this.seatTimer[seat]) { clearTimeout(this.seatTimer[seat]); this.seatTimer[seat] = null; }
+        const r = await this.seatGoto(seat, level);
+        this._emit({ what: 'seat', seat });
+        if (r.err) return r;
+        const mins = DURATIONS[this.dur][0];
+        if (r.level && mins) {
+            this.seatTimer[seat] = setTimeout(async () => {
+                this.seatTimer[seat] = null;
+                try { await this.seatGoto(seat, 0); } catch (e) { this.log.warn(e); }
+                this._emit({ what: 'seat', seat, auto: true });
+            }, mins * 60000);
+        }
+        return r;
     }
     // Einmal weiterschalten (Aus->1->2->3->Aus); plant Abschaltung je nach Dauer
     async seatCycle(seat) {
