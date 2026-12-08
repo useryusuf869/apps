@@ -7,7 +7,7 @@
  *  - nur im Stand (Geschwindigkeit bekannt und <= 0,5 km/h, nicht älter als 5 s)
  *  - jeder schreibende Befehl braucht einen zweiten Klick innerhalb von 6 s
  *  - kein Ver-/Entriegeln der Türen, keine Werkstatt-Testmodi
- *  - Sitzheizung ohne zweiten Klick (harmlos), wird alle 200 s nachgefrischt
+ *  - Sitzheizung über simulierte Klima-Taste (normale Logik, echte Tasten bleiben bedienbar)
  */
 const { Diag, hex, NRC, replyTo } = require('./kit/diag');
 
@@ -47,9 +47,12 @@ NO_CONFIRM.CT_TAIL_STOP = 1; NO_CONFIRM.CT_WIN_STOP = 1; NO_CONFIRM.CT_ROOF_STOP
 // STOPP-Befehle dürfen auch senden, während ein anderer Befehl noch läuft
 const URGENT = { CT_TAIL_STOP: 1, CT_WIN_STOP: 1, CT_ROOF_STOP: 1 };
 
-// Sitzheizung: Steuergerät nimmt max. 255 s pro Befehl -> App frischt alle 200 s nach
-const SEATS = { F: [0xE4, 0x32, 'Fahrer'], B: [0xE4, 0x30, 'Beifahrer'] };
-const DURATIONS = [[10, '10 min'], [30, '30 min'], [60, '1 Std'], [0, 'dauerhaft']];
+// Sitzheizung über die Klimabedienteil-Taste (IHKA 0x78, Routine A126 = Tastendruck simulieren).
+// Läuft durch die normale Fahrzeuglogik: keine Sperre der echten Tasten (anders als BDC E432/E430).
+const IHKA = 0x78;
+const SEATS = { F: [0x1B, 19, 'Fahrer'], B: [0x1C, 20, 'Beifahrer'] };   // [Taste, Byte in D8DB, Name]
+const DURATIONS = [[0, 'dauerhaft'], [10, '10 min'], [30, '30 min'], [60, '1 Std']];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const bytes = (a) => (a || []).map((x) => hex(x)).join(' ');
 
 function verdict(uds) {
@@ -130,62 +133,61 @@ class CarTest {
         await this.show('CT_SEAT_DUR', 'Dauer Sitzheizung: ' + DURATIONS[this.dur][1]);
     }
 
-    // ein Sitzheizungs-Befehl; bei Ablehnung: erst aus, dann nochmal, dann mit Werkstatt-Sitzung
-    async seatSend(seat, stufe, out) {
-        const [a, b, name] = SEATS[seat];
-        const data = [a, b, stufe, stufe ? 255 : 0];
+    async seatLevel(seat) {
+        const u = await this.req(IHKA, 0x22, [0xD8, 0xDB], 4000);
+        if (!(u && u[0] === 0x62)) return { err: verdict(u) };
+        const v = u[3 + SEATS[seat][1]];
+        return v <= 3 ? { level: v } : { err: 'Stufe ungültig (' + v + ')' };
+    }
+
+    async seatPress(seat) {
+        const t = SEATS[seat][0];
+        const down = await this.req(IHKA, 0x31, [0x01, 0xA1, 0x26, t, 0x01], 4000);
+        await sleep(200);
+        const up = await this.req(IHKA, 0x31, [0x01, 0xA1, 0x26, t, 0x00], 4000);
+        return down && down[0] !== 0x7F ? null : ('Taste: ' + verdict(down) + ' / ' + verdict(up));
+    }
+
+    // drückt die Taste so oft, bis die gewünschte Stufe erreicht ist (max. 5 Mal)
+    async seatGoto(seat, target, out) {
         await this.waitIdle();
         this.busy = true;
         try {
-            let u = await this.req(BDC, 0x2E, data, 4000);
-            if (out) out.push(name + ' Stufe ' + stufe + ': ' + verdict(u));
-            if (u && u[0] === 0x7F && stufe) {
-                const off = await this.req(BDC, 0x2E, [a, b, 0, 0], 4000);
-                if (out) out.push('erst aus: ' + verdict(off));
-                await new Promise((r) => setTimeout(r, 300));
-                u = await this.req(BDC, 0x2E, data, 4000);
-                if (out) out.push('nochmal: ' + verdict(u));
+            let st = await this.seatLevel(seat);
+            if (st.err) { out.push('Stufe lesen: ' + st.err); return false; }
+            out.push('vorher: Stufe ' + st.level);
+            for (let i = 0; i < 5 && st.level !== target; i++) {
+                const e = await this.seatPress(seat);
+                if (e) { out.push(e); return false; }
+                await sleep(700);
+                st = await this.seatLevel(seat);
+                if (st.err) { out.push('Stufe lesen: ' + st.err); return false; }
+                out.push('Tastendruck ' + (i + 1) + ': Stufe ' + st.level);
             }
-            if (u && u[0] === 0x7F) {
-                const ses = await this.req(BDC, 0x10, [0x03], 4000);
-                if (out) out.push('Sitzung 10 03: ' + verdict(ses));
-                u = await this.req(BDC, 0x2E, data, 4000);
-                if (out) out.push('mit Sitzung: ' + verdict(u));
-            }
-            return u;
+            return st.level === target;
         } finally { this.busy = false; }
     }
 
     async seatSet(seat, stufe) {
         const name = SEATS[seat][2];
         const cur = this.seat[seat];
-        if (cur && cur.timer) clearInterval(cur.timer);
+        if (cur && cur.timer) clearTimeout(cur.timer);
         this.seat[seat] = null;
         await this.show('CT_STATUS', 'Sitzheizung ' + name + ' …');
-        const out = [];
-        const u = await this.seatSend(seat, stufe, out);
+        const out = ['Sitzheizung ' + name + ' -> ' + (stufe ? 'Stufe ' + stufe : 'aus')];
+        const ok = await this.seatGoto(seat, stufe, out);
         await this.lines(out);
-        const ok = u && u[0] === 0x6E;
-        if (!stufe || !ok) {
-            await this.show('CT_STATUS', 'Sitzheizung ' + name + (stufe ? ' Stufe ' + stufe : ' aus') + (ok ? ': OK' : ': abgelehnt'));
-            return;
-        }
         const mins = DURATIONS[this.dur][0];
-        const until = mins ? Date.now() + mins * 60000 : 0;
-        const timer = setInterval(async () => {
-            try {
-                if (until && Date.now() >= until) {
-                    clearInterval(timer); this.seat[seat] = null;
-                    await this.seatSend(seat, 0);
-                    await this.show('CT_STATUS', 'Sitzheizung ' + name + ': Zeit abgelaufen, aus.');
-                    return;
-                }
-                const r = await this.seatSend(seat, stufe);
-                if (!(r && r[0] === 0x6E)) this.log.warn('Sitzheizung ' + name + ' nachfrischen: ' + verdict(r));
-            } catch (e) { this.log.warn('Sitzheizung: ' + e); }
-        }, 200000);
-        this.seat[seat] = { stufe, until, timer };
-        await this.show('CT_STATUS', 'Sitzheizung ' + name + ' Stufe ' + stufe + ' – ' + DURATIONS[this.dur][1] + ' (OK)');
+        if (ok && stufe && mins) {
+            const timer = setTimeout(async () => {
+                this.seat[seat] = null;
+                const o = ['Sitzheizung ' + name + ': Zeit abgelaufen'];
+                try { await this.seatGoto(seat, 0, o); } catch (e) { o.push('Fehler: ' + e.message); }
+                await this.lines(o);
+            }, mins * 60000);
+            this.seat[seat] = { stufe, timer };
+        }
+        await this.show('CT_STATUS', 'Sitzheizung ' + name + ': ' + (ok ? (stufe ? 'Stufe ' + stufe + ' – ' + DURATIONS[this.dur][1] : 'aus') : 'nicht geklappt, siehe Zeilen'));
     }
 
     async read() {
@@ -202,9 +204,8 @@ class CarTest {
             const k = await this.req(BDC, 0x22, [0xDC, 0x56]);
             out.push('Klemme: ' + (k && k[0] === 0x62 ? (KLEMME[k[3]] || ('0x' + hex(k[3]))) : verdict(k)));
             for (const seat of Object.keys(SEATS)) {
-                const [a, b, name] = SEATS[seat];
-                const s = await this.req(BDC, 0x22, [a, b]);
-                out.push('Sitzhzg ' + name + ': ' + (s && s[0] === 0x62 ? ('ein=' + s[3] + ' Stufe=' + s[4]) : verdict(s)));
+                const st = await this.seatLevel(seat);
+                out.push('Sitzhzg ' + SEATS[seat][2] + ': ' + (st.err || ('Stufe ' + st.level)));
             }
             out.push('Heckklappe-SG ' + await idx(HKFM));
             out.push('Dachmodul ' + await idx(FZD));
