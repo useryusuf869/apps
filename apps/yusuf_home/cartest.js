@@ -28,17 +28,24 @@ WIN.forEach(([k, el, name]) => {
     ACTIONS['CT_W' + k + '_CLOSE'] = ['Fenster ' + name + ' zu', BDC, 0x31, [0x01, 0xA1, 0x7F, el, 0]];
 });
 ACTIONS.CT_WALL_CLOSE = ['Alle Fenster zu', BDC, 0x31, [0x01, 0xA1, 0x7F, 0x40, 0]];
+ACTIONS.CT_WALL_15 = ['Alle Fenster auf 15 %', BDC, 0x31, [0x01, 0xA1, 0x7F, 0x40, 15]];
+ACTIONS.CT_WIN_STOP = ['Fenster STOPP', BDC, 0x31, [0x02, 0xA1, 0x7F]];
 // Panoramadach (Dachmodul FZD): Position 0 % = offen, 100 % = zu; Bereich 1 = Ausstellen (kippen), 2 = Schieben
 ACTIONS.CT_ROOF_TILT = ['Panoramadach kippen', FZD, 0x31, [0x01, 0xA1, 0x86, 0xA1, 0, 0x01]];
 ACTIONS.CT_ROOF_OPEN = ['Panoramadach öffnen', FZD, 0x31, [0x01, 0xA1, 0x86, 0xA1, 0, 0x02]];
 ACTIONS.CT_ROOF_CLOSE = ['Panoramadach schließen', FZD, 0x31, [0x01, 0xA1, 0x86, 0xA1, 100, 0x02]];
+ACTIONS.CT_ROOF_CLOSE2 = ['Panoramadach schließen (Weg 2)', FZD, 0x31, [0x01, 0xA1, 0x86, 0xA1, 100, 0x01]];
+ACTIONS.CT_ROOF_STOP = ['Dach/Rollo STOPP', FZD, 0x31, [0x02, 0xA1, 0x86]];
 ACTIONS.CT_BLIND_OPEN = ['Rollo öffnen', FZD, 0x31, [0x01, 0xA1, 0x86, 0xA2, 0, 0x02]];
 ACTIONS.CT_BLIND_CLOSE = ['Rollo schließen', FZD, 0x31, [0x01, 0xA1, 0x86, 0xA2, 100, 0x02]];
 ACTIONS.CT_TAIL_SMO = ['Heckklappe öffnen (wie Taster)', BDC, 0x31, [0x01, 0xAA, 0x80]];
 ACTIONS.CT_TAIL_OPEN = ['Heckklappe Antrieb auf', HKFM, 0x2E, [0xD2, 0x48, 0x00, 0x01]];
 ACTIONS.CT_TAIL_CLOSE = ['Heckklappe schließen', HKFM, 0x2E, [0xD2, 0x48, 0x00, 0x02]];
 ACTIONS.CT_TAIL_STOP = ['Heckklappe STOPP', HKFM, 0x2E, [0xD2, 0x48, 0x00, 0x00]];
-NO_CONFIRM.CT_TAIL_STOP = 1;
+ACTIONS.CT_TAIL_BTN = ['Heckklappe: Taster außen simulieren', BDC, 0x2F, [0x50, 0x33, 0x03, 0x01]];
+NO_CONFIRM.CT_TAIL_STOP = 1; NO_CONFIRM.CT_WIN_STOP = 1; NO_CONFIRM.CT_ROOF_STOP = 1;
+// STOPP-Befehle dürfen auch senden, während ein anderer Befehl noch läuft
+const URGENT = { CT_TAIL_STOP: 1, CT_WIN_STOP: 1, CT_ROOF_STOP: 1 };
 
 // Sitzheizung: Steuergerät nimmt max. 255 s pro Befehl -> App frischt alle 200 s nach
 const SEATS = { F: [0xE4, 0x32, 'Fahrer'], B: [0xE4, 0x30, 'Beifahrer'] };
@@ -79,6 +86,7 @@ class CarTest {
                 .catch((e) => this.show('CT_STATUS', 'Sitzheizung Fehler: ' + e.message)));
         });
         this.ui.onClick('CT_SEAT_DUR', () => this.cycleDur());
+        this.ui.onClick('CT_ROOF_STOP2', () => this.press('CT_ROOF_STOP'));
         await this.show('CT_SEAT_DUR', 'Dauer Sitzheizung: ' + DURATIONS[this.dur][1]);
         await this.show('CT_STATUS', 'Bereit. Erst „Zustand lesen".');
     }
@@ -122,11 +130,30 @@ class CarTest {
         await this.show('CT_SEAT_DUR', 'Dauer Sitzheizung: ' + DURATIONS[this.dur][1]);
     }
 
-    async seatSend(seat, stufe) {
-        const [a, b] = SEATS[seat];
+    // ein Sitzheizungs-Befehl; bei Ablehnung: erst aus, dann nochmal, dann mit Werkstatt-Sitzung
+    async seatSend(seat, stufe, out) {
+        const [a, b, name] = SEATS[seat];
+        const data = [a, b, stufe, stufe ? 255 : 0];
         await this.waitIdle();
         this.busy = true;
-        try { return await this.req(BDC, 0x2E, [a, b, stufe, stufe ? 255 : 0], 4000); } finally { this.busy = false; }
+        try {
+            let u = await this.req(BDC, 0x2E, data, 4000);
+            if (out) out.push(name + ' Stufe ' + stufe + ': ' + verdict(u));
+            if (u && u[0] === 0x7F && stufe) {
+                const off = await this.req(BDC, 0x2E, [a, b, 0, 0], 4000);
+                if (out) out.push('erst aus: ' + verdict(off));
+                await new Promise((r) => setTimeout(r, 300));
+                u = await this.req(BDC, 0x2E, data, 4000);
+                if (out) out.push('nochmal: ' + verdict(u));
+            }
+            if (u && u[0] === 0x7F) {
+                const ses = await this.req(BDC, 0x10, [0x03], 4000);
+                if (out) out.push('Sitzung 10 03: ' + verdict(ses));
+                u = await this.req(BDC, 0x2E, data, 4000);
+                if (out) out.push('mit Sitzung: ' + verdict(u));
+            }
+            return u;
+        } finally { this.busy = false; }
     }
 
     async seatSet(seat, stufe) {
@@ -134,23 +161,28 @@ class CarTest {
         const cur = this.seat[seat];
         if (cur && cur.timer) clearInterval(cur.timer);
         this.seat[seat] = null;
-        const u = await this.seatSend(seat, stufe);
+        await this.show('CT_STATUS', 'Sitzheizung ' + name + ' …');
+        const out = [];
+        const u = await this.seatSend(seat, stufe, out);
+        await this.lines(out);
         const ok = u && u[0] === 0x6E;
         if (!stufe || !ok) {
-            await this.show('CT_STATUS', 'Sitzheizung ' + name + (stufe ? ' Stufe ' + stufe + ': ' : ' aus: ') + verdict(u));
+            await this.show('CT_STATUS', 'Sitzheizung ' + name + (stufe ? ' Stufe ' + stufe : ' aus') + (ok ? ': OK' : ': abgelehnt'));
             return;
         }
         const mins = DURATIONS[this.dur][0];
         const until = mins ? Date.now() + mins * 60000 : 0;
         const timer = setInterval(async () => {
-            if (until && Date.now() >= until) {
-                clearInterval(timer); this.seat[seat] = null;
-                await this.seatSend(seat, 0);
-                await this.show('CT_STATUS', 'Sitzheizung ' + name + ': Zeit abgelaufen, aus.');
-                return;
-            }
-            const r = await this.seatSend(seat, stufe);
-            if (!(r && r[0] === 0x6E)) this.log.warn('Sitzheizung ' + name + ' nachfrischen: ' + verdict(r));
+            try {
+                if (until && Date.now() >= until) {
+                    clearInterval(timer); this.seat[seat] = null;
+                    await this.seatSend(seat, 0);
+                    await this.show('CT_STATUS', 'Sitzheizung ' + name + ': Zeit abgelaufen, aus.');
+                    return;
+                }
+                const r = await this.seatSend(seat, stufe);
+                if (!(r && r[0] === 0x6E)) this.log.warn('Sitzheizung ' + name + ' nachfrischen: ' + verdict(r));
+            } catch (e) { this.log.warn('Sitzheizung: ' + e); }
         }, 200000);
         this.seat[seat] = { stufe, until, timer };
         await this.show('CT_STATUS', 'Sitzheizung ' + name + ' Stufe ' + stufe + ' – ' + DURATIONS[this.dur][1] + ' (OK)');
@@ -193,12 +225,23 @@ class CarTest {
             return;
         }
         this.armed = null;
-        if (this.busy) return;
+        if (URGENT[key]) {
+            const out = [label];
+            try { await this.send(target, sid, data, out); } catch (e) { out.push('Fehler: ' + e.message); }
+            await this.lines(out);
+            return;
+        }
+        if (this.busy) { await this.show('CT_STATUS', 'Warte, vorheriger Befehl läuft noch …'); return; }
         this.busy = true;
         try {
             await this.show('CT_STATUS', 'Sende: ' + label);
             const out = [label];
             await this.send(target, sid, data, out);
+            if (key === 'CT_TAIL_BTN') {
+                await new Promise((r) => setTimeout(r, 600));
+                const rel = await this.req(BDC, 0x2F, [0x50, 0x33, 0x00], 4000);
+                out.push('Taster loslassen: ' + verdict(rel));
+            }
             await this.lines(out);
             await this.show('CT_STATUS', 'Fertig.');
         } catch (e) {
