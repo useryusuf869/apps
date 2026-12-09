@@ -19,6 +19,7 @@ const { CarCtl } = require('./carctl');
 const { CarTest } = require('./cartest');
 const { CarDash } = require('./cardash');
 const { HaBridge } = require('./habridge');
+const { Tunnel } = require('./tunnel');
 
 const ROWS = 12;
 const POLL_S = 10;
@@ -46,6 +47,9 @@ mgu.run({
     async start(ctx) {
         const { ui, log } = ctx;
         let cfg = null, ha = null, ids = [], names = {}, busy = false, timer = null;
+
+        // WireGuard-Tunnel (Fernzugang) starten, falls wireproxy + tunnel.conf im Daten-Verzeichnis liegen
+        try { new Tunnel(ctx).start(); } catch (e) { log.warn('Tunnel: ' + e.message); }
 
         function loadConfig() {
             try {
