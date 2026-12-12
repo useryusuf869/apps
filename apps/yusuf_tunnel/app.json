@@ -1,0 +1,32 @@
+{
+  "id": "yusuf_tunnel",
+  "title": "Tunnel",
+  "description": "WireGuard-Tunnel (wireproxy) zum Heimnetz: Home Assistant von unterwegs erreichen",
+  "version": "0.1.0",
+  "vendor": "custom",
+  "loggingId": "YTUN",
+  "iconGlyph": "TUN",
+  "internet": true,
+  "startType": "autostart",
+  "settings": [],
+  "config": {},
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "list",
+      "title": "Tunnel",
+      "items": [
+        ["text", "STATUS", "Starte …"],
+        ["twocol", "ROW_BIN", "wireproxy"],
+        ["twocol", "ROW_CONF", "tunnel.conf"],
+        ["twocol", "ROW_SOCKS", "SOCKS-Proxy"],
+        ["twocol", "ROW_HOME", "Heimnetz"],
+        ["text", "INFO_LAST", ""],
+        ["text", "INFO_PATH", ""],
+        ["button", "BTN_TEST", "Verbindung testen"],
+        ["button", "BTN_RESTART", "Tunnel neu starten"],
+        ["button", "BTN_LOAD", "wireproxy neu laden"]
+      ]
+    }
+  ]
+}

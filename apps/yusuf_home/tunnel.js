@@ -10,6 +10,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const net = require('net');
 let spawn = null;
 try { spawn = require('child_process').spawn; } catch (e) { /* kein child_process */ }
 
@@ -26,7 +27,17 @@ class Tunnel {
             return;
         }
         try { fs.chmodSync(this.bin, 0o755); } catch (e) { this.log.warn('Tunnel chmod: ' + e.message); }
-        this.run();
+        // läuft der Tunnel schon (z. B. in der App „Tunnel"), keinen zweiten starten
+        const s = net.connect(1065, '127.0.0.1');
+        let done = false;
+        const go = (inUse) => {
+            if (done) return; done = true; try { s.destroy(); } catch (e) { /* egal */ }
+            if (inUse) this.log.info('Tunnel: Port 1065 schon belegt (App „Tunnel"?) – starte keinen zweiten');
+            else this.run();
+        };
+        s.setTimeout(1200, () => go(false));
+        s.on('connect', () => go(true));
+        s.on('error', () => go(false));
     }
 
     run() {

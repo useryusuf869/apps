@@ -8,3 +8,9 @@ preview/
 __pycache__/
 # agent worktrees and local tool state
 .claude/
+
+# WireGuard-Schluessel nie einchecken
+tunnel.conf
+tunnel.run.conf
+wireproxy
+home.json
