@@ -2,7 +2,7 @@
   "id": "yusuf_tunnel",
   "title": "Tunnel",
   "description": "WireGuard-Tunnel (wireproxy) zum Heimnetz: Home Assistant von unterwegs erreichen",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "vendor": "custom",
   "loggingId": "YTUN",
   "iconGlyph": "TUN",

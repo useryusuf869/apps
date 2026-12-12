@@ -14,6 +14,7 @@ const path = require('path');
 const net = require('net');
 const https = require('https');
 const zlib = require('zlib');
+const dns = require('dns');
 const crypto = require('crypto');
 const { URL } = require('url');
 let spawn = null;
@@ -74,15 +75,17 @@ function socksConnect(proxy, host, port, timeoutMs) {
     });
 }
 
-function httpsGet(url, redirects, timeoutMs, maxBytes) {
+function httpsGet(url, redirects, timeoutMs, maxBytes, lookup) {
     return new Promise((resolve, reject) => {
         if (redirects < 0) return reject(new Error('zu viele Weiterleitungen'));
         const u = new URL(url);
         if (u.protocol !== 'https:') return reject(new Error('nur https erlaubt'));
-        const req = https.get({ host: u.hostname, path: u.pathname + u.search, headers: { 'User-Agent': 'yusuf_tunnel' } }, (res) => {
+        const opts = { host: u.hostname, path: u.pathname + u.search, headers: { 'User-Agent': 'yusuf_tunnel' } };
+        if (lookup) opts.lookup = lookup;
+        const req = https.get(opts, (res) => {
             if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
                 res.resume();
-                return httpsGet(new URL(res.headers.location, url).toString(), redirects - 1, timeoutMs, maxBytes).then(resolve, reject);
+                return httpsGet(new URL(res.headers.location, url).toString(), redirects - 1, timeoutMs, maxBytes, lookup).then(resolve, reject);
             }
             if (res.statusCode !== 200) { res.resume(); return reject(new Error('HTTP ' + res.statusCode)); }
             const parts = []; let n = 0;
@@ -111,6 +114,51 @@ function tarFile(buf, name) {
     return null;
 }
 
+
+/** Lease der Uplink-Verbindung (mgu-uplink schreibt sie nur, solange das Auto online ist) */
+function readLease(dir) {
+    try {
+        const l = JSON.parse(fs.readFileSync(path.join(dir, 'uplink.json'), 'utf8'));
+        return l && Array.isArray(l.dns) && l.dns.length ? l : (l || null);
+    } catch (e) { return null; }
+}
+
+/** Name über die DNS-Server der Uplink-Verbindung auflösen (der Resolver der Headunit kommt nicht ins Internet) */
+function resolveVia(servers, host) {
+    return new Promise((resolve, reject) => {
+        const r = new dns.Resolver();
+        try { r.setServers(servers); } catch (e) { return reject(e); }
+        const timer = setTimeout(() => reject(new Error('DNS Zeitüberschreitung')), 8000);
+        r.resolve4(host, (e4, a4) => {
+            if (!e4 && a4 && a4.length) { clearTimeout(timer); return resolve(a4[0]); }
+            r.resolve6(host, (e6, a6) => {
+                clearTimeout(timer);
+                if (!e6 && a6 && a6.length) return resolve(a6[0]);
+                reject(new Error('Name nicht gefunden'));
+            });
+        });
+    });
+}
+
+/** lookup-Funktion für http(s): Namen über die DNS-Server der Uplink-Verbindung auflösen (ohne Lease: Standard) */
+function uplinkLookup(dir) {
+    return (hostname, options, cb) => {
+        if (typeof options === 'function') { cb = options; options = {}; }
+        const lease = readLease(dir);
+        if (net.isIP(hostname) || !lease || !lease.dns || !lease.dns.length) return dns.lookup(hostname, options, cb);
+        resolveVia(lease.dns, hostname).then((ip) => {
+            const fam = net.isIPv6(ip) ? 6 : 4;
+            if (options && options.all) cb(null, [{ address: ip, family: fam }]); else cb(null, ip, fam);
+        }, (e) => cb(e));
+    };
+}
+
+/** "host:port" oder "[v6]:port" in Teile zerlegen */
+function parseEndpoint(v) {
+    const m = /^\[(.+)\]:(\d+)$/.exec(v) || /^(.+):(\d+)$/.exec(v);
+    return m ? { host: m[1], port: m[2] } : null;
+}
+
 class Tunnel {
     constructor(ctx) {
         this.ctx = ctx; this.log = ctx.log;
@@ -122,7 +170,7 @@ class Tunnel {
         try { Object.assign(this.opts, JSON.parse(fs.readFileSync(path.join(this.dir, 'tunnel.json'), 'utf8'))); } catch (e) { /* optional */ }
         this.socks = splitHostPort(this.opts.socks, 1065);
         this.proc = null; this.stop = false;
-        this.state = 'INIT';        // INIT NOBIN DOWNLOAD NOCONF BADCONF STARTING RUNNING FOREIGN ERROR
+        this.state = 'INIT';        // INIT NOBIN DOWNLOAD NOCONF BADCONF OFFLINE STARTING RUNNING FOREIGN ERROR
         this.detail = '';
         this.last = '';             // letzte wireproxy-Meldung
         this.reach = null;          // { ok, ms, text, at }
@@ -140,15 +188,30 @@ class Tunnel {
     hasBin() { try { return fs.statSync(this.bin).size > 1000000; } catch (e) { return false; } }
     hasConf() { try { return fs.statSync(this.conf).size > 20; } catch (e) { return false; } }
 
-    /** Konfiguration prüfen und Arbeitskopie mit [Socks5] schreiben; liefert null oder eine Fehlermeldung */
-    prepareConf() {
+    /** Konfiguration prüfen, Endpoint-Name auflösen und Arbeitskopie mit [Socks5] schreiben; liefert null oder eine Fehlermeldung */
+    async prepareConf() {
         let txt;
         try { txt = fs.readFileSync(this.conf, 'utf8'); } catch (e) { return 'nicht lesbar'; }
         if (/<[^>\n]*>/.test(txt)) return 'enthält noch Platzhalter <…>';
         if (!/^\s*PrivateKey\s*=\s*\S+/m.test(txt)) return 'PrivateKey fehlt';
         if (!/^\s*PublicKey\s*=\s*\S+/m.test(txt)) return 'PublicKey fehlt';
-        if (!/^\s*Endpoint\s*=\s*\S+/m.test(txt)) return 'Endpoint fehlt';
         if (!/^\s*Address\s*=\s*\S+/m.test(txt)) return 'Address fehlt';
+        const em = /^(\s*Endpoint\s*=\s*)(\S+)\s*$/m.exec(txt);
+        if (!em) return 'Endpoint fehlt';
+        const ep = parseEndpoint(em[2]);
+        if (!ep) return 'Endpoint ungültig';
+        this.endpointName = ep.host;
+        if (!net.isIP(ep.host)) {
+            // Name über die DNS-Server des Uplinks auflösen und die IP eintragen
+            const lease = readLease(this.dir);
+            if (!lease || !lease.dns || !lease.dns.length) return 'kein Internet (Uplink)';
+            let ip;
+            try { ip = await resolveVia(lease.dns, ep.host); } catch (e) { return 'Adresse nicht auflösbar: ' + e.message; }
+            this.endpointIp = ip;
+            const hostPart = net.isIPv6(ip) ? '[' + ip + ']' : ip;
+            txt = txt.replace(em[0], em[1] + hostPart + ':' + ep.port);
+            this.log.info('Endpoint aufgelöst');
+        } else { this.endpointIp = ep.host; }
         if (!/^\s*\[Socks5\]/mi.test(txt)) txt = txt.replace(/\s*$/, '\n') + '\n[Socks5]\nBindAddress = ' + this.opts.socks + '\n';
         try { fs.writeFileSync(this.runConf, txt, { mode: 0o600 }); } catch (e) { return 'Arbeitskopie nicht schreibbar: ' + e.message; }
         return null;
@@ -158,7 +221,7 @@ class Tunnel {
     async download() {
         this.set('DOWNLOAD', 'lade ' + WP_VERSION);
         try {
-            const gz = await httpsGet(WP_URL, 6, 90000, 30 * 1024 * 1024);
+            const gz = await httpsGet(WP_URL, 6, 90000, 30 * 1024 * 1024, uplinkLookup(this.dir));
             const bin = tarFile(zlib.gunzipSync(gz), 'wireproxy');
             if (!bin) throw new Error('Archiv ohne wireproxy');
             const sum = crypto.createHash('sha256').update(bin).digest('hex');
@@ -183,13 +246,21 @@ class Tunnel {
     /** Ablauf: Programm da? Konfiguration da? Port frei? starten */
     async begin() {
         if (this.stop) return;
+        if (this.retry) { clearTimeout(this.retry); this.retry = null; }
         await this.killProc();
         if (!spawn) { this.set('ERROR', 'child_process fehlt'); return; }
         if (!this.hasBin() && !(await this.download())) return;
         try { fs.chmodSync(this.bin, 0o755); } catch (e) { this.log.warn('chmod: ' + e.message); }
         if (!this.hasConf()) { this.set('NOCONF', ''); return; }
-        const bad = this.prepareConf();
-        if (bad) { this.set('BADCONF', bad); return; }
+        const bad = await this.prepareConf();
+        if (bad) {
+            if (/^kein Internet|nicht auflösbar/.test(bad)) {   // Uplink noch nicht da: später erneut versuchen
+                this.set('OFFLINE', bad);
+                this.retry = setTimeout(() => { this.retry = null; if (!this.stop && !this.proc) this.begin(); }, 15000);
+            } else this.set('BADCONF', bad);
+            return;
+        }
+        this.lease = (readLease(this.dir) || {}).ip || '';
         if (await portOpen(this.socks.host, this.socks.port, 1200)) { this.set('FOREIGN', 'Port ' + this.socks.port + ' belegt'); return; }
         this.run([this.bin, path.join(os.tmpdir(), 'yusuf_wireproxy')], 0);
     }
@@ -236,6 +307,13 @@ class Tunnel {
     /** Proxy-Port prüfen und Zustand nachführen */
     async check() {
         if (this.stop) return;
+        // Uplink gewechselt (anderes Netz, neue Adresse): wireproxy neu starten, damit die Verbindung neu aufgebaut wird
+        const ls = readLease(this.dir);
+        const lip = (ls && ls.ip) || '';
+        if (this.proc && this.lease !== undefined && lip && this.lease && lip !== this.lease) {
+            this.log.info('Uplink-Adresse hat sich geändert – Neustart');
+            this.lease = lip; this.begin().catch(() => {}); return;
+        }
         const open = await portOpen(this.socks.host, this.socks.port, 1200);
         if (this.proc && open) this.set('RUNNING', 'Proxy ' + this.opts.socks);
         else if (this.proc && !open && this.state === 'RUNNING') this.set('STARTING', 'Proxy antwortet nicht');
@@ -282,12 +360,22 @@ class Tunnel {
             n++;
             this.check().catch(() => {});
             if (n % 10 === 0 && (this.state === 'RUNNING' || this.state === 'FOREIGN')) this.test().catch(() => {});
+            // alle 10 min: hat die FRITZ!Box eine neue öffentliche Adresse? Dann neu verbinden
+            if (n % 20 === 0 && this.state === 'RUNNING' && this.endpointName && !net.isIP(this.endpointName)) this.recheckEndpoint().catch(() => {});
         }, 30000);
+    }
+
+    async recheckEndpoint() {
+        const lease = readLease(this.dir);
+        if (!lease || !lease.dns || !lease.dns.length) return;
+        let ip;
+        try { ip = await resolveVia(lease.dns, this.endpointName); } catch (e) { return; }
+        if (this.endpointIp && ip !== this.endpointIp) { this.log.info('FRITZ!Box-Adresse hat gewechselt – Neustart'); await this.begin(); }
     }
 
     restart() { return this.begin(); }
 
-    shutdown() { this.stop = true; if (this.timer) clearInterval(this.timer); this.killProc().catch(() => {}); }
+    shutdown() { this.stop = true; if (this.timer) clearInterval(this.timer); if (this.retry) clearTimeout(this.retry); this.killProc().catch(() => {}); }
 }
 
-module.exports = { Tunnel, socksConnect, portOpen, tarFile, WP_SHA256, WP_URL };
+module.exports = { Tunnel, socksConnect, portOpen, tarFile, readLease, resolveVia, uplinkLookup, WP_SHA256, WP_URL };

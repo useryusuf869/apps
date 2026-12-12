@@ -15,6 +15,7 @@ const STATUS = {
     DOWNLOAD: 'Lade wireproxy …',
     NOCONF: 'tunnel.conf fehlt – bitte ablegen (siehe unten)',
     BADCONF: 'tunnel.conf unvollständig',
+    OFFLINE: 'Warte auf Internet (Uplink)',
     STARTING: 'Tunnel startet …',
     RUNNING: 'Tunnel läuft',
     FOREIGN: 'Tunnel läuft (anderer Dienst)',
@@ -35,7 +36,7 @@ mgu.run({
                     again = false;
                     const st = tun.state;
                     let head = STATUS[st] || st;
-                    if (tun.detail && (st === 'BADCONF' || st === 'ERROR' || st === 'NOBIN')) head += ': ' + tun.detail;
+                    if (tun.detail && (st === 'BADCONF' || st === 'ERROR' || st === 'NOBIN' || st === 'OFFLINE')) head += ': ' + tun.detail;
                     else if (st === 'RUNNING' && tun.reach) head += tun.reach.ok ? ' · Heimnetz erreichbar' : ' · Heimnetz nicht erreichbar';
                     await ui.text('STATUS', head);
                     await ui.cells('ROW_BIN', 0, { Text1stCol: 'wireproxy', Text2ndCol: tun.hasBin() ? 'bereit' : (st === 'DOWNLOAD' ? 'lädt …' : 'fehlt') });

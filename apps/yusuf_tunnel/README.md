@@ -11,6 +11,10 @@ Home-Assistant-Brücke nutzen danach den Proxy `127.0.0.1:1065`, um die FRITZ!Bo
   Liegt schon eine Datei `wireproxy` im Datenordner, wird diese benutzt.
 - Liest `tunnel.conf` aus dem Datenordner. Fehlt darin der Abschnitt `[Socks5]`, ergänzt die App ihn
   in einer Arbeitskopie (`tunnel.run.conf`), die Originaldatei bleibt unverändert.
+- Löst Namen (GitHub, die myfritz.net-Adresse der FRITZ!Box) über die DNS-Server des Uplinks auf: der
+  Resolver der Headunit selbst kommt nicht ins Internet (mgu-uplink liefert die Server in `data/uplink.json`).
+  Die aufgelöste IP steht nur in der Arbeitskopie `tunnel.run.conf`. Wechselt der Uplink oder die Adresse
+  der FRITZ!Box, verbindet die App neu. Solange das Auto offline ist, steht „Warte auf Internet (Uplink)".
 - Startet wireproxy neu, wenn es beendet wird. Läuft schon ein anderer Tunnel auf Port 1065
   (z. B. aus der App „Zuhause"), startet sie keinen zweiten.
 - Zeigt auf dem Mittelbildschirm: Programm, Konfiguration, Proxy und ob Home Assistant erreichbar ist.
