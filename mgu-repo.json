@@ -3,12 +3,50 @@
   "apps": {
     "path": "apps/*",
     "manifest": "app.json",
-    "mguHmi": ["ID7"],
+    "mguHmi": [
+      "ID7"
+    ],
     "build": {
       "python": "kit/tools/build.py",
-      "args": ["{id}"],
+      "args": [
+        "{id}"
+      ],
       "sdk": "oap-sdk",
       "output": "dist/{id}@{version}.tgz"
     }
-  }
+  },
+  "components": [
+    {
+      "id": "yusuf_cockpit",
+      "kind": "app",
+      "title": "Cockpit+ Yusuf",
+      "description": "Geändert von useryusuf869 (25.12.2026): Tachofarben links/rechts. Basis: Cockpit+ von Hyperionism (GPL-3.0).",
+      "version": "0.10.7",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "cluster-render": "2.9.12",
+        "waze-on-cluster": "2.9.15",
+        "cockpit-fullview": "1.2.24"
+      },
+      "path": "cockpit/apps/yusuf_cockpit",
+      "icon": "cockpit/apps/yusuf_cockpit/icon.png",
+      "build": {
+        "python": "cockpit/vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py",
+        "args": [
+          "--app-root",
+          "cockpit",
+          "--language",
+          "en",
+          "--omit-sdk",
+          "yusuf_cockpit"
+        ],
+        "output": "cockpit/dist/yusuf_cockpit",
+        "shared": [
+          "cockpit"
+        ]
+      }
+    }
+  ]
 }

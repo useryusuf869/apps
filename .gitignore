@@ -14,3 +14,4 @@ tunnel.conf
 tunnel.run.conf
 wireproxy
 home.json
+cockpit/dist/

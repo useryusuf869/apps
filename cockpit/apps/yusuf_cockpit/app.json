@@ -1,0 +1,2885 @@
+{
+  "id": "yusuf_cockpit",
+  "title": "Cockpit+ Yusuf",
+  "description": "Geändert von useryusuf869 (25.12.2026): Tachofarben links/rechts. Basis: Cockpit+ von Hyperionism (GPL-3.0).",
+  "version": "0.10.7",
+  "autostart": true,
+  "license": "GPL-3.0-only",
+  "vendor": "idrive7-cockpit-plus",
+  "vendorFiles": {
+    "cluster_render_client.js": "apps/redline/cluster_render_client.js",
+    "redline_hud_nav.js": "apps/redline/hud-nav.js",
+    "redline_nav.js": "apps/redline/nav.js"
+  },
+  "bundleNotices": [
+    "ID7 Cockpit+ (id7_cockpit_plus)",
+    "Copyright (C) 2026 Hyperionism (国境线)",
+    "Official Repository: https://github.com/Hyperionism/idrive7-cockpit-plus",
+    "Project Support Page: https://hyperionism.github.io/cockpit-plus-donate/",
+    "",
+    "================================================================================",
+    "LICENSE & ADDITIONAL TERMS (GNU GPL v3.0 Section 7)",
+    "================================================================================",
+    "",
+    "This program is free software licensed under the GNU General Public License",
+    "version 3 (GPL-3.0-only), as published by the Free Software Foundation.",
+    "This program is distributed WITHOUT ANY WARRANTY (see GPL-3.0 Sections 15–16).",
+    "See the LICENSE file for the complete license text.",
+    "",
+    "Pursuant to Section 7 of the GNU General Public License version 3, the",
+    "following Additional Terms apply to the original ID7 Cockpit+ code and",
+    "derivative works based on it (upstream/third-party components listed below",
+    "retain their respective licenses):",
+    "",
+    "1. Preservation of Legal Notices and Author Attributions (GPL-3.0 Section 7(b)):",
+    "   Every copy, redistribution, pre-installed package (.mgu / .tgz), or modified",
+    "   version MUST preserve:",
+    "   - All copyright notices and SPDX license headers in source files;",
+    "   - This NOTICE file and the LICENSE file;",
+    "   - The author attribution (\"Hyperionism (国境线)\") and official repository URL",
+    "     in package metadata (app.json / component.json) and in the interactive",
+    "     in-vehicle \"Support & About\" screen (Appropriate Legal Notices under",
+    "     GPL-3.0 Section 5(d)).",
+    "",
+    "2. Prohibition of Origin Misrepresentation (GPL-3.0 Section 7(c) & Section 5(a)):",
+    "   Any modified version distributed to others MUST carry prominent notices",
+    "   stating that it has been modified, identifying the modifier and date of",
+    "   modification, and MUST be clearly distinguished from the original official",
+    "   ID7 Cockpit+ release by Hyperionism. Stripping author attribution or passing",
+    "   off a modified or resold build as official ID7 Cockpit+ violates this",
+    "   license and terminates license rights as provided in GPL-3.0 Section 8",
+    "   (subject to the cure and reinstatement provisions of Section 8).",
+    "",
+    "3. No Trademark or Brand Grant (GPL-3.0 Section 7(e)):",
+    "   Nothing in this license grants any right to use the names \"ID7 Cockpit+\",",
+    "   \"Cockpit+\", \"Hyperionism\", or \"国境线\" for commercial promotion, white-label",
+    "   rebranding, or endorsement of third-party products or paid installation",
+    "   services.",
+    "",
+    "4. Paid Distribution & Corresponding Source (GPL-3.0 Sections 6 & 10):",
+    "   Anyone who charges a fee for installing, bundling, or conveying this",
+    "   software MUST convey or offer the complete Corresponding Source Code",
+    "   (including all modifications) in accordance with GPL-3.0 Section 6, without",
+    "   imposing further restrictions prohibited by GPL-3.0 Section 10.",
+    "",
+    "================================================================================",
+    "UPSTREAM & THIRD-PARTY ATTRIBUTIONS",
+    "================================================================================",
+    "",
+    "- chyiz/idrive7-cluster-plus: GNU GPL v3.0",
+    "- cauliflowermossgrape/idrive7-apps (kit/*, redline_nav.js, redline_hud_nav.js): MIT License",
+    "- robertnisipeanu/idrive-apps (cluster-render client/protocol/kit): MPL-2.0",
+    "- robertnisipeanu/idrive-apps (cluster-render service, waze-on-cluster, robertn_waze_cluster): GPL-3.0-or-later",
+    "- jpeg-js 0.4.4 (jpeg_decoder.js): Apache-2.0 / BSD-3-Clause",
+    "- stb_image v2.34 (native/cockpit-cid-vision/stb_image.h, nothings/stb@21866938): Public Domain / MIT License",
+    "- Ubuntu Font (kit/fonts/*.json): Ubuntu Font Licence 1.0",
+    "- Noto Sans & Noto Sans CJK (latin_auto.pack, cjk_gothic.pack): SIL Open Font License 1.1",
+    "- Cockpit Hangul (subset of Nanum Gothic Regular, Copyright (c) 2010 NHN Corporation): SIL Open Font License 1.1",
+    "",
+    "Cockpit Hangul is a renamed, unhinted Hangul subset of Nanum Gothic Regular.",
+    "Source: https://github.com/google/fonts/tree/main/ofl/nanumgothic",
+    "",
+    "Copyright (c) 2010, NHN Corporation (http://www.nhncorp.com),",
+    "with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver",
+    "NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver",
+    "NanumBrush, NanumPen, Naver NanumPen.",
+    "",
+    "This Font Software is licensed under the SIL Open Font License, Version 1.1.",
+    "This license is copied below, and is also available with a FAQ at:",
+    "http://scripts.sil.org/OFL",
+    "",
+    "",
+    "-----------------------------------------------------------",
+    "SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007",
+    "-----------------------------------------------------------",
+    "",
+    "PREAMBLE",
+    "The goals of the Open Font License (OFL) are to stimulate worldwide",
+    "development of collaborative font projects, to support the font creation",
+    "efforts of academic and linguistic communities, and to provide a free and",
+    "open framework in which fonts may be shared and improved in partnership",
+    "with others.",
+    "",
+    "The OFL allows the licensed fonts to be used, studied, modified and",
+    "redistributed freely as long as they are not sold by themselves. The",
+    "fonts, including any derivative works, can be bundled, embedded,",
+    "redistributed and/or sold with any software provided that any reserved",
+    "names are not used by derivative works. The fonts and derivatives,",
+    "however, cannot be released under any other type of license. The",
+    "requirement for fonts to remain under this license does not apply",
+    "to any document created using the fonts or their derivatives.",
+    "",
+    "DEFINITIONS",
+    "\"Font Software\" refers to the set of files released by the Copyright",
+    "Holder(s) under this license and clearly marked as such. This may",
+    "include source files, build scripts and documentation.",
+    "",
+    "\"Reserved Font Name\" refers to any names specified as such after the",
+    "copyright statement(s).",
+    "",
+    "\"Original Version\" refers to the collection of Font Software components as",
+    "distributed by the Copyright Holder(s).",
+    "",
+    "\"Modified Version\" refers to any derivative made by adding to, deleting,",
+    "or substituting -- in part or in whole -- any of the components of the",
+    "Original Version, by changing formats or by porting the Font Software to a",
+    "new environment.",
+    "",
+    "\"Author\" refers to any designer, engineer, programmer, technical",
+    "writer or other person who contributed to the Font Software.",
+    "",
+    "PERMISSION & CONDITIONS",
+    "Permission is hereby granted, free of charge, to any person obtaining",
+    "a copy of the Font Software, to use, study, copy, merge, embed, modify,",
+    "redistribute, and sell modified and unmodified copies of the Font",
+    "Software, subject to the following conditions:",
+    "",
+    "1) Neither the Font Software nor any of its individual components,",
+    "in Original or Modified Versions, may be sold by itself.",
+    "",
+    "2) Original or Modified Versions of the Font Software may be bundled,",
+    "redistributed and/or sold with any software, provided that each copy",
+    "contains the above copyright notice and this license. These can be",
+    "included either as stand-alone text files, human-readable headers or",
+    "in the appropriate machine-readable metadata fields within text or",
+    "binary files as long as those fields can be easily viewed by the user.",
+    "",
+    "3) No Modified Version of the Font Software may use the Reserved Font",
+    "Name(s) unless explicit written permission is granted by the corresponding",
+    "Copyright Holder. This restriction only applies to the primary font name as",
+    "presented to the users.",
+    "",
+    "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+    "Software shall not be used to promote, endorse or advertise any",
+    "Modified Version, except to acknowledge the contribution(s) of the",
+    "Copyright Holder(s) and the Author(s) or with their explicit written",
+    "permission.",
+    "",
+    "5) The Font Software, modified or unmodified, in part or in whole,",
+    "must be distributed entirely under this license, and must not be",
+    "distributed under any other license. The requirement for fonts to",
+    "remain under this license does not apply to any document created",
+    "using the Font Software.",
+    "",
+    "TERMINATION",
+    "This license becomes null and void if any of the above conditions are",
+    "not met.",
+    "",
+    "DISCLAIMER",
+    "THE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,",
+    "EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF",
+    "MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT",
+    "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+    "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,",
+    "INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL",
+    "DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING",
+    "FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM",
+    "OTHER DEALINGS IN THE FONT SOFTWARE."
+  ],
+  "repoTitle": "GitHub Repository",
+  "repoLink": "github.com/Hyperionism/idrive7-cockpit-plus",
+  "loggingId": "OA7C",
+  "iconGlyph": "id7_cockpit_plus",
+  "mguHmi": [
+    "ID7"
+  ],
+  "requires": {
+    "cluster-render": "2.9.12",
+    "waze-on-cluster": "2.9.15",
+    "cockpit-fullview": "1.2.24"
+  },
+  "signals": {
+    "de.bmw.infotainment.controlelements.FrontCCU": {
+      "_optional": "Read rotary input only while the graphical menu has focus without a renderer controller",
+      "statusRotaryEncoderState": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs",
+      "statusBattery2": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "_optional": "g-force, fuel injection rate and alternate engine oil temp",
+      "statusLongitudinalAccelerationMassCenter": "rs",
+      "statusLateralAccelerationMassCenter": "rs",
+      "statusInjectionVolume": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle": {
+      "_optional": "BMW display unit configuration and plug-in charging time/current prognosis",
+      "statusNewCurrentUnitsStatusExt": "rs",
+      "chargingStatus2": "rs",
+      "displayChargingCurrentLimit2": "rs",
+      "lastStateCallCharging": "s"
+    },
+    "de.bmw.infotainment.vehicle.Charging": {
+      "_optional": "plug-in charging cable state, target SoC, and charging session status",
+      "statusChargingCable": "rs",
+      "displayChargingStatus": "s",
+      "lastStateCallCharging": "s"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs",
+      "highVoltageStorageInfoToExternal": "s",
+      "statusVehicleMass": "rs"
+    },
+    "de.bmw.chassis.VehicleStabilizationManagement": {
+      "_optional": "driver braking switch and ABS intervention for friction-brake blend",
+      "StabilizationManagement": "s"
+    },
+    "de.bmw.powertrain.AcceleratorPedal": {
+      "_optional": "pedal angle to gate regen vs active acceleration",
+      "AngleAcceleratorPedal": "s"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "drive mode, live turbo boost pressure and crankshaft torque",
+      "statusFESVehicleDynamicSwitchHMI": "rs",
+      "statusSwitchDriveDynamicSport2": "rs",
+      "statusActualValueTorque2": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment": {
+      "_optional": "PHEV combustion engine start / switch-off prevention reason (low HV SoC, warmup, comfort)",
+      "statusReasonPowerUpCombustionEngine": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {
+      "_optional": "PHEV high-voltage battery temperature, charge state, operating mode, and real-time eDRIVE / regen needle %",
+      "statusBatteryTemperature": "rs",
+      "statusPowerRelativHybrid": "rs",
+      "statusChargeOfBatteryHybrid": "rs",
+      "statusOperatingModeHybrid": "rs"
+    },
+    "de.bmw.infotainment.lsc.LSCDataSink": {
+      "_optional": "PHEV high-voltage battery pack voltage",
+      "statusHighVoltageStorage": "s"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "pause UDS polling when car is locked & asleep",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
+    },
+    "de.bmw.infotainment.navigation.guiding.Guidance": {
+      "_optional": "read BMW navigation route state, turns, lanes, ETA & intersection state for Cluster + HUD navigation",
+      "_instances": "Main_Instance",
+      "guidanceState": "rs",
+      "guidingProvider": "rs",
+      "conclusiveDart": "rs",
+      "currentLaneGuiding": "rs",
+      "nextIntersection": "rs",
+      "finalDestinationInfo": "rs",
+      "nextDestinationInfo": "rs"
+    },
+    "de.bmw.infotainment.navigation.guiding.GuidanceEventList": {
+      "_optional": "read turn-by-turn maneuvers for HUD navigation re-rendering",
+      "_instances": "Main_Instance",
+      "_methods": [
+        "queryContent"
+      ]
+    },
+    "de.bmw.infotainment.navigation.guiding.GuidanceRenderedContent": {
+      "_optional": "first-party HUD intersection mini-map / 3D junction view state (HIGH_GUIDING / JUNCTION_VIEW / CITY_HIGHWAY_MAP)",
+      "_instances": "Main_Instance",
+      "registeredViews": "rs",
+      "_methods": [
+        "getViewConfig",
+        "getViewContent"
+      ],
+      "_broadcasts": [
+        "viewContentChanged"
+      ]
+    },
+    "de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding": {
+      "_optional": "detect CarPlay / Baidu / Android Auto lane guidance & arrival waypoints",
+      "_instances": "Main_Instance",
+      "currentLaneGuiding": "rs",
+      "waypoints": "rs"
+    },
+    "de.bmw.infotainment.a4a.carplay.CarPlayManager": {
+      "_optional": "detect active Apple Maps / CarPlay route guidance",
+      "_instances": "CarPlayManagerInst1",
+      "projectedGuidanceActive": "rs",
+      "_broadcasts": [
+        "onScreenChange"
+      ]
+    },
+    "de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager": {
+      "_optional": "detect active Google Maps / Android Auto route guidance",
+      "_instances": "AndroidAutoProjectedManagerInst1",
+      "projectedGuidanceActive": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "_optional": "current gear 1-8 in D and selector stage (P/R/N/D)",
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "de.bmw.infotainment.misc.MDrive": {
+      "_optional": "S/M gearbox program detection",
+      "dataDisplayGearbox": "s"
+    },
+    "de.bmw.infrastructure.analytics.BasicDataSet": {
+      "_optional": "ZF8 transmission oil temperature and xDrive front/rear torque split",
+      "basicDataSet": "s"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "ExteriorTemperature": "s",
+      "UnitBN2020": "rs"
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "_optional": "trip consumption, fuel & electric range, BC selection, local clock, and electrical power distribution",
+      "statusRangeTankStatus": "rs",
+      "displayRangeElectricVehicle": "rs",
+      "statusBordcomputerAverage": "rs",
+      "statusBordcomputerTravelData": "rs",
+      "statusBordcomputerElectricData": "rs",
+      "statusConsumptionAverageElectricVehicle": "rs",
+      "statusKombiSelection": "rs",
+      "statusDisplayElectricalPowerDistribution": "rs",
+      "statusShowTimeDate": "rs",
+      "timeDateUTC": "rs"
+    },
+    "de.bmw.infotainment.resetlogic.ResetLogic3": {
+      "_optional": "Car Status trip computer selection (Since start / refuel / charge / individual) and trip averages",
+      "_instances": "1",
+      "bcDataAll": "rs"
+    },
+    "de.bmw.infotainment.resetlogic.ResetLogic": {
+      "_optional": "legacy Car Status trip computer selection fallback",
+      "_instances": "1",
+      "bcDataAll": "rs",
+      "averageConsumption": "rs"
+    },
+    "de.bmw.infotainment.ConsumptionHistory3": {
+      "_optional": "active ResetLogic period selection sync for curved Efficiency card",
+      "_instances": "1",
+      "resetOption": "rs"
+    },
+    "com.harman.infotainment.systeminfrastructure.autotime.autotime.AutoTime": {
+      "_optional": "head-unit local clock and timezone offset for charging finish time",
+      "_instances": "Inst1",
+      "current": "rs"
+    },
+    "de.bmw.infotainment.hmi.hmicontext.HMIContext": {
+      "_optional": "active CID HMI timezone and display language for auto i18n and charging finish time",
+      "_instances": "HMI_CID",
+      "currentTimeZone": "rs",
+      "currentDisplayLanguage": "rs"
+    },
+    "de.bmw.infotainment.connectivity.telephony.ConnectivityAggregator": {
+      "_optional": "detect active / incoming / dialing / held phone calls so cluster 0x203 yields to BMW native Call Card",
+      "aggregatedCallState": "rs"
+    },
+    "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState": {
+      "_optional": "active media title, artist, playback position, source menu, and JPEG/PNG album art across CarPlay/Bluetooth/USB/Radio",
+      "_instances": "HMI_CID",
+      "playerMetadata": "rs",
+      "mainMenuMetadata": "rs",
+      "trackProgress": "rs",
+      "coverArt": "rs",
+      "menu": "rs"
+    },
+    "de.bmw.infotainment.tuner.fmamdab.tunerfmamdab.TunerFmAmDab": {
+      "_optional": "FM/AM/DAB/HD radio station artwork (stationIconPicture, albumCoverPicture, pictureSlideShow) and station metadata",
+      "_instances": "*",
+      "currentStationFmDabAm": "rs"
+    },
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_optional": "CarPlay, Bluetooth, USB, and Android Auto play/pause state, live metadata/lyrics, cover file path, and playback time",
+      "_instances": "*",
+      "currentItemMetadata": "rs",
+      "currentItemTime": "rs",
+      "playerState": "rs"
+    },
+    "de.bmw.body.Light": {
+      "_optional": "left steering-column stalk BC button click detection",
+      "IndicatorSteeringColumn": "s",
+      "IndicatorSteeringColumnComplete": "s",
+      "StatusFunctionsIndicators": "s"
+    },
+    "de.bmw.infotainment.vehicle.TPMS": {
+      "_optional": "tire pressures, temperatures and targets for smart alerts",
+      "statusTyreTemperature": "rs",
+      "statusTyrePressure": "rs",
+      "statusTargetTyrePressure": "rs"
+    },
+    "de.bmw.infotainment.climate.Climate2": {
+      "_optional": "interior cabin temperature and HVAC cooling/heating/fan state",
+      "statusTemperatureInside": "rs",
+      "statusACFront": "rs",
+      "statusACFrontFunctions": "rs",
+      "statusAirConditionDRStatus": "rs",
+      "statusActualValuePowerACCompressor": "rs"
+    },
+    "de.bmw.infotainment.climate.climatemaster.ClimateMaster": {
+      "_optional": "HVAC system on/off, A/C button, and target temperature setpoint",
+      "statusClimateSystemOn": "rs",
+      "statusAirCondAC": "rs",
+      "statusAirCondMaxAC": "rs",
+      "statusTemperature": "rs"
+    },
+    "de.bmw.dass.GapVehicleAhead": {
+      "_optional": "radar/camera lead vehicle distance, headway, and relative speed",
+      "GapVehicleDrivingAhead": "s",
+      "DataFrontVehicle": "s",
+      "DataFrontVehicleExtended": "s"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_optional": "read-only UDS telemetry (HV battery kW/SoC, DME fuel rate, 12V battery, IAT)",
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    }
+  },
+  "screens": [
+    {
+      "name": "STUDIO",
+      "kind": "canvas",
+      "title": "Cockpit+",
+      "graphic": "STUDIO_GFX",
+      "bar": false,
+      "buttons": [
+        [
+          "ST_PREV",
+          "Voriger Eintrag"
+        ],
+        [
+          "ST_NEXT",
+          "Nächster Eintrag"
+        ],
+        [
+          "ST_OK",
+          "Auswählen"
+        ],
+        [
+          "ST_BACK",
+          "Zurück"
+        ]
+      ]
+    },
+    {
+      "name": "MAIN",
+      "kind": "menu",
+      "title": "Cockpit+",
+      "settings": false,
+      "repoLink": false,
+      "items": [
+        [
+          "button",
+          "BTN_STUDIO",
+          "Grafisches Menü"
+        ],
+        [
+          "tworow",
+          "STATUS_SUMMARY",
+          "Cockpit+ Status"
+        ],
+        [
+          "tworow",
+          "TAB_GENERAL",
+          "Allgemein"
+        ],
+        [
+          "tworow",
+          "TAB_CLUSTER",
+          "Tacho"
+        ],
+        [
+          "tworow",
+          "TAB_HUD",
+          "HUD"
+        ],
+        [
+          "button",
+          "BTN_DIAG",
+          "Diagnose & Logs"
+        ]
+      ]
+    },
+    {
+      "name": "GENERAL",
+      "kind": "menu",
+      "title": "Allgemein",
+      "repoLink": true,
+      "settings": [
+        "enabled",
+        "driverProfileOwn",
+        "displayTarget",
+        "vehicle",
+        "uiLanguage",
+        "unitSystem",
+        [
+          "button",
+          "BTN_UNITS_MENU",
+          "Einheiten & Schwellen..."
+        ],
+        "smartAlerts",
+        [
+          "button",
+          "BTN_SUPPORT",
+          "Support & Info..."
+        ]
+      ]
+    },
+    {
+      "name": "SUPPORT",
+      "kind": "menu",
+      "title": "Support & Info",
+      "repoLink": false,
+      "items": [
+        [
+          "tworow",
+          "SUPPORT_INFO",
+          "Projekt unterstützen"
+        ],
+        [
+          "tworow",
+          "SUPPORT_NOTICE",
+          "Lizenz & Urheber"
+        ],
+        [
+          "graphic",
+          "SUPPORT_QR"
+        ]
+      ]
+    },
+    {
+      "name": "UNITS",
+      "kind": "menu",
+      "title": "Einheiten & Schwellen",
+      "repoLink": false,
+      "settings": [
+        "tempUnit",
+        "fuelEffUnit",
+        "evEffUnit",
+        "pressUnit",
+        "coldOilC",
+        "oilWarnC",
+        "coolantWarnC",
+        "gearboxWarnC"
+      ]
+    },
+    {
+      "name": "ALERTS",
+      "kind": "menu",
+      "title": "Warnvorschauen",
+      "repoLink": false,
+      "items": [
+        [
+          "tworow",
+          "ALERT_PREVIEW_STATUS",
+          "Aktive Warnvorschau"
+        ],
+        [
+          "button",
+          "ALERT_TPMS_LOW",
+          "Reifendruck niedrig (gelb)"
+        ],
+        [
+          "button",
+          "ALERT_TPMS_CRIT",
+          "Reifendruck kritisch (rot)"
+        ],
+        [
+          "button",
+          "ALERT_TPMS_HOT",
+          "Reifen heiß (gelb)"
+        ],
+        [
+          "button",
+          "ALERT_GBX_WARN",
+          "Getriebe heiß (gelb)"
+        ],
+        [
+          "button",
+          "ALERT_GBX_CRIT",
+          "Getriebe kritisch (rot)"
+        ],
+        [
+          "button",
+          "ALERT_12V_SOC",
+          "12V-Batterie niedrig % (gelb)"
+        ],
+        [
+          "button",
+          "ALERT_12V_VOLT",
+          "12V-Batterie kritisch V (rot)"
+        ],
+        [
+          "button",
+          "ALERT_CLEAR",
+          "Warnvorschau beenden"
+        ]
+      ]
+    },
+    {
+      "name": "CLUSTER",
+      "kind": "menu",
+      "title": "Tacho",
+      "repoLink": false,
+      "settings": [
+        "rimLeft",
+        "rimRight",
+        "rimFade",
+        [
+          "button",
+          "BTN_COCKPIT_NAV",
+          "Karte & Navigation einrichten..."
+        ],
+        [
+          "button",
+          "BTN_LAYOUT_POS",
+          "Widget-Positionen..."
+        ],
+        "widgetMedia",
+        "mediaBackdrop",
+        "mediaShowAlbum",
+        "widgetTrip",
+        "tripArcTheme",
+        "widgetTpms",
+        "cidJunctionCluster",
+        "belowSpeedLine1",
+        "belowSpeedLine2",
+        "belowSpeedPlate",
+        "gearDisplay",
+        "cabinTempDisplay",
+        "brakeIndicator",
+        "cornerLeftDisplay",
+        "cornerRightDisplay",
+        "hvSocGauge",
+        "iceChargeBar"
+      ]
+    },
+    {
+      "name": "COCKPIT_NAV",
+      "kind": "menu",
+      "title": "Karten- & Navigationslayout",
+      "repoLink": false,
+      "settings": [
+        "mapHostMode",
+        "clusterPauseInSport",
+        "callsHudOnly",
+        "nativeMapZoom",
+        "mapBezelFeather",
+        "mapBezelFeatherCustomPx",
+        "clusterTurnCard",
+        [
+          "tworow",
+          "WOC_CARD_STATUS",
+          "Abbiegekarte"
+        ],
+        [
+          "button",
+          "BTN_WOC_OFF",
+          "BMW-Abbiegekarte aus"
+        ],
+        "turnCardTriggerM",
+        "turnCardAlign",
+        "turnCardScale",
+        "turnCardPlate",
+        "clusterEtaPill",
+        "etaPillScale",
+        "etaPillPlate",
+        "amapLaneOutput",
+        "clusterCidLaneScale",
+        "clusterSpeedOverlay",
+        "speedDisplayOffset",
+        "speedFontStyle",
+        "speedScale",
+        "speedPlate"
+      ]
+    },
+    {
+      "name": "LAYOUT_POS",
+      "kind": "menu",
+      "title": "Widget-Positionen",
+      "repoLink": false,
+      "settings": [
+        "posTarget",
+        "posStep",
+        [
+          "button",
+          "BTN_POS_CAMERA",
+          "Abbiegekarte: neben Kamera"
+        ],
+        [
+          "button",
+          "BTN_POS_TOP",
+          "Abbiegekarte: oben Mitte"
+        ],
+        [
+          "tworow",
+          "POS_STATUS",
+          "Position des gewählten Widgets"
+        ],
+        [
+          "button",
+          "BTN_POS_LEFT",
+          "Nach links (-X)"
+        ],
+        [
+          "button",
+          "BTN_POS_RIGHT",
+          "Nach rechts (+X)"
+        ],
+        [
+          "button",
+          "BTN_POS_UP",
+          "Nach oben (-Y)"
+        ],
+        [
+          "button",
+          "BTN_POS_DOWN",
+          "Nach unten (+Y)"
+        ],
+        [
+          "button",
+          "BTN_POS_RESET_ONE",
+          "Gewähltes Widget zurücksetzen (0, 0)"
+        ],
+        [
+          "button",
+          "BTN_POS_RESET_ALL",
+          "Alle Widget-Positionen zurücksetzen"
+        ]
+      ]
+    },
+    {
+      "name": "HUD",
+      "kind": "menu",
+      "title": "HUD",
+      "repoLink": false,
+      "settings": [
+        "hudNavMode",
+        "hudLayoutProfile",
+        "hudPauseInSport",
+        "hudShowRoad",
+        "hudShowTurn",
+        "hudJunctionMode",
+        "hudJunctionTriggerM",
+        "hudShowLanes",
+        "hudHeadway",
+        "hudShowVitals",
+        "hudLine1",
+        "hudLine2",
+        "hudLine3",
+        [
+          "button",
+          "BTN_HUD_TO_POS",
+          "HUD-Position..."
+        ],
+        [
+          "button",
+          "BTN_HUD_TO_CALIB",
+          "Kamera-Kalibrierung..."
+        ]
+      ]
+    },
+    {
+      "name": "HUD_CALIB",
+      "kind": "menu",
+      "title": "HUD- & Kamera-Kalibrierung",
+      "repoLink": false,
+      "items": [
+        [
+          "button",
+          "BTN_HUD_CALIB_BOX",
+          "HUD-Fadenkreuz 30 s"
+        ],
+        [
+          "button",
+          "BTN_HUD_DEMO_REPLAY",
+          "30-s-Demo offline (Spuren + 3D-Kreuzung)"
+        ],
+        [
+          "button",
+          "BTN_HUD_PHONE_QR",
+          "Handy-QR-Kalibrierung starten (10 min)"
+        ],
+        [
+          "tworow",
+          "HUD_CALIB_INFO",
+          "Kalibrierstatus"
+        ],
+        [
+          "graphic",
+          "HUD_CALIB_QR"
+        ]
+      ]
+    },
+    {
+      "name": "DIAG",
+      "kind": "menu",
+      "title": "Diagnose & Logs",
+      "repoLink": false,
+      "items": [
+        [
+          "button",
+          "BTN_READ_NOW",
+          "UDS-Sensoren jetzt lesen"
+        ],
+        [
+          "button",
+          "BTN_REC_LOGS",
+          "Debug-Logs aufnehmen (30 min)"
+        ],
+        [
+          "button",
+          "BTN_EXPORT_LOGS",
+          "Logs per Handy-QR exportieren"
+        ],
+        [
+          "button",
+          "BTN_STOP_EXPORT",
+          "Log-Download beenden"
+        ],
+        [
+          "tworow",
+          "DIAG_LOG_STATUS",
+          "Diagnose-Logs aufnehmen & exportieren"
+        ],
+        [
+          "graphic",
+          "DIAG_LOG_QR"
+        ],
+        [
+          "button",
+          "BTN_ALERTS_MENU",
+          "Warnungen testen..."
+        ],
+        [
+          "tworow",
+          "DIAG_RENDER",
+          "Tacho- & HUD-Darstellung"
+        ],
+        [
+          "tworow",
+          "DIAG_NAV",
+          "HUD-Navigation & Minikarten-Erkennung"
+        ],
+        [
+          "tworow",
+          "DIAG_HEADWAY",
+          "HUD Abstand zum Vordermann"
+        ],
+        [
+          "tworow",
+          "DIAG_MEDIA",
+          "Rechtes Widget (Medien & BC-Taste)"
+        ],
+        [
+          "tworow",
+          "DIAG_CHARGING",
+          "Laden & Fertig-Prognose"
+        ],
+        [
+          "tworow",
+          "DIAG_BRAKE_ECU",
+          "Bremsen-Steuergerät (DSC, Hydraulik & Reku)"
+        ],
+        [
+          "tworow",
+          "DIAG_POWERTRAIN",
+          "Antrieb & Momentanverbrauch"
+        ],
+        [
+          "tworow",
+          "DIAG_BATTERY",
+          "HV-Batterie (Laden / Leistung / Temp.)"
+        ],
+        [
+          "tworow",
+          "DIAG_TEMPS",
+          "Motor- & Getriebetemperaturen"
+        ],
+        [
+          "tworow",
+          "DIAG_CHASSIS",
+          "Getriebe & Reibungsbremse"
+        ],
+        [
+          "tworow",
+          "DIAG_UDS",
+          "UDS & Zusatzwerte (nur Lesen)"
+        ]
+      ],
+      "settings": [
+        "demo"
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "enabled",
+      "label": "Cockpit+ einschalten",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "driverProfileOwn",
+      "label": "Pro Fahrerprofil merken",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "displayTarget",
+      "label": "Anzeigeziel",
+      "type": "choice",
+      "default": "both",
+      "options": [
+        [
+          "both",
+          "Tacho + HUD"
+        ],
+        [
+          "cluster",
+          "Nur Tacho"
+        ],
+        [
+          "hud",
+          "Nur HUD"
+        ]
+      ]
+    },
+    {
+      "key": "uiLanguage",
+      "label": "Sprache",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Wie Fahrzeugsprache (Auto)"
+        ],
+        [
+          "zh-CN",
+          "Vereinfachtes Chinesisch"
+        ],
+        [
+          "zh-TW",
+          "Traditionelles Chinesisch"
+        ],
+        [
+          "en",
+          "Englisch"
+        ]
+      ]
+    },
+    {
+      "key": "widgetMedia",
+      "label": "Rechtes Widget: Medien",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "mediaBackdrop",
+      "label": "Albumcover als Hintergrund",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "mediaShowAlbum",
+      "label": "Albumzeile anzeigen",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "widgetTrip",
+      "label": "Rechtes Widget: Effizienz & Fahrt",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "rimLeft",
+      "label": "Tachofarbe links",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Aus"
+        ],
+        [
+          "red",
+          "Rot"
+        ],
+        [
+          "orange",
+          "Orange"
+        ],
+        [
+          "yellow",
+          "Gelb"
+        ],
+        [
+          "green",
+          "Grün"
+        ],
+        [
+          "ice",
+          "Eisblau"
+        ],
+        [
+          "blue",
+          "Blau"
+        ],
+        [
+          "purple",
+          "Lila"
+        ],
+        [
+          "pink",
+          "Pink"
+        ],
+        [
+          "white",
+          "Weiß"
+        ]
+      ]
+    },
+    {
+      "key": "rimRight",
+      "label": "Tachofarbe rechts",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Aus"
+        ],
+        [
+          "red",
+          "Rot"
+        ],
+        [
+          "orange",
+          "Orange"
+        ],
+        [
+          "yellow",
+          "Gelb"
+        ],
+        [
+          "green",
+          "Grün"
+        ],
+        [
+          "ice",
+          "Eisblau"
+        ],
+        [
+          "blue",
+          "Blau"
+        ],
+        [
+          "purple",
+          "Lila"
+        ],
+        [
+          "pink",
+          "Pink"
+        ],
+        [
+          "white",
+          "Weiß"
+        ]
+      ]
+    },
+    {
+      "key": "rimFade",
+      "label": "Farbverlauf nach unten",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Kein Verlauf"
+        ],
+        [
+          "red",
+          "Rot"
+        ],
+        [
+          "orange",
+          "Orange"
+        ],
+        [
+          "yellow",
+          "Gelb"
+        ],
+        [
+          "green",
+          "Grün"
+        ],
+        [
+          "ice",
+          "Eisblau"
+        ],
+        [
+          "blue",
+          "Blau"
+        ],
+        [
+          "purple",
+          "Lila"
+        ],
+        [
+          "pink",
+          "Pink"
+        ],
+        [
+          "white",
+          "Weiß"
+        ]
+      ]
+    },
+    {
+      "key": "tripArcTheme",
+      "label": "Design Verbrauchsbalken",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto (je nach Fahrzeug)"
+        ],
+        [
+          "gray",
+          "Grauverlauf"
+        ],
+        [
+          "orange",
+          "Kräftiges Orange"
+        ],
+        [
+          "blue",
+          "Effizienz-Blau"
+        ],
+        [
+          "red",
+          "Rennrot"
+        ]
+      ]
+    },
+    {
+      "key": "widgetTpms",
+      "label": "Rechtes Widget: Fahrzeugzustand & Reifen",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "hudNavMode",
+      "label": "HUD-Navigationsstil",
+      "type": "choice",
+      "default": "own_nav_minimap",
+      "reset": 2,
+      "options": [
+        [
+          "own_nav_minimap",
+          "Cockpit+ Navigation"
+        ],
+        [
+          "oem_nav_vision",
+          "BMW mit Einblendungen (erweitert)"
+        ],
+        [
+          "yield_route",
+          "BMW-Originalnavigation"
+        ]
+      ]
+    },
+    {
+      "key": "hudLayoutProfile",
+      "label": "HUD-Höhenlayout",
+      "type": "choice",
+      "default": "standard",
+      "options": [
+        [
+          "standard",
+          "Standardhöhe (ausgewogen)"
+        ],
+        [
+          "reduced",
+          "Reduzierte Höhe (kompakt, klappt auf)"
+        ]
+      ]
+    },
+    {
+      "key": "hudPauseInSport",
+      "label": "HUD im Sport-Modus pausieren",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "hudShowRoad",
+      "label": "HUD Straße & Ausfahrtschild",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "hudShowTurn",
+      "label": "HUD Abbiegepfeil & Distanz",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "hudShowVitals",
+      "label": "HUD Fahrzeugwerte links",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "hudJunctionMode",
+      "label": "HUD-Kreuzungsansicht",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto (3D vom Display, sonst CarPlay-Karte)"
+        ],
+        [
+          "cid_only",
+          "Nur 3D-Kreuzung vom Display"
+        ],
+        [
+          "carplay_only",
+          "Nur CarPlay-Kartenausschnitt"
+        ],
+        [
+          "off",
+          "Aus"
+        ]
+      ]
+    },
+    {
+      "key": "hudJunctionTriggerM",
+      "label": "Kreuzungsansicht ab Distanz",
+      "type": "choice",
+      "default": "350",
+      "options": [
+        [
+          "150",
+          "150 m vor dem Abbiegen"
+        ],
+        [
+          "250",
+          "250 m vor dem Abbiegen"
+        ],
+        [
+          "350",
+          "350 m vor dem Abbiegen (Standard)"
+        ],
+        [
+          "500",
+          "500 m vor dem Abbiegen"
+        ],
+        [
+          "700",
+          "700 m vor dem Abbiegen"
+        ]
+      ]
+    },
+    {
+      "key": "cidJunctionCluster",
+      "label": "3D-Kreuzung rechts (BC)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "clusterCidLaneScale",
+      "label": "Spurleiste Größe",
+      "type": "choice",
+      "default": "standard",
+      "options": [
+        [
+          "compact",
+          "Kompakt (85 %)"
+        ],
+        [
+          "standard",
+          "Standard (100%)"
+        ],
+        [
+          "large",
+          "Groß (115 %)"
+        ],
+        [
+          "xlarge",
+          "Sehr groß (130 %)"
+        ]
+      ]
+    },
+    {
+      "key": "hudShowLanes",
+      "label": "Spuren im Cockpit+-HUD",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "amapLaneOutput",
+      "label": "Amap-Spuren im Tacho",
+      "type": "choice",
+      "default": "cutout",
+      "options": [
+        [
+          "cutout",
+          "Neu gezeichnete Spuren (Standard)"
+        ],
+        [
+          "oem",
+          "BMW-Einspeisung (geteiltes Signal)"
+        ],
+        [
+          "off",
+          "Aus"
+        ]
+      ]
+    },
+    {
+      "key": "hudHeadway",
+      "label": "Abstand Vordermann (HUD)",
+      "type": "choice",
+      "default": "full",
+      "options": [
+        [
+          "full",
+          "Zeit + Distanz + Annäherung"
+        ],
+        [
+          "compact",
+          "Zeit + Distanz"
+        ],
+        [
+          "off",
+          "Aus"
+        ]
+      ]
+    },
+    {
+      "key": "hudLine1",
+      "label": "HUD Zeile 1 (oben)",
+      "type": "choice",
+      "default": "off",
+      "reset": 3,
+      "options": [
+        [
+          "efficiency_gear",
+          "Effizienz + Gang"
+        ],
+        [
+          "efficiency",
+          "Verbrauch (mi/kWh oder MPG)"
+        ],
+        [
+          "power_gear",
+          "Leistung / Boost + Gang"
+        ],
+        [
+          "gear",
+          "Aktueller Gang (D1-D8)"
+        ],
+        [
+          "soc",
+          "HV-Batterie %"
+        ],
+        [
+          "soc12",
+          "12V-Batterie %"
+        ],
+        [
+          "headway",
+          "Abstand Vordermann"
+        ],
+        [
+          "temps",
+          "Öl- + Kühlmitteltemp."
+        ],
+        [
+          "off",
+          "Aus"
+        ]
+      ]
+    },
+    {
+      "key": "hudLine2",
+      "label": "HUD Zeile 2 (Mitte)",
+      "type": "choice",
+      "default": "off",
+      "reset": 3,
+      "options": [
+        [
+          "power",
+          "Leistung / Drehzahl & Boost"
+        ],
+        [
+          "power_gear",
+          "Leistung / Boost + Gang"
+        ],
+        [
+          "gear",
+          "Aktueller Gang (D1-D8)"
+        ],
+        [
+          "soc",
+          "HV-Batterie %"
+        ],
+        [
+          "soc12",
+          "12V-Batterie %"
+        ],
+        [
+          "soc_oil",
+          "HV-Batterie % + Öltemp."
+        ],
+        [
+          "headway",
+          "Abstand Vordermann"
+        ],
+        [
+          "temps",
+          "Öl- + Kühlmitteltemp."
+        ],
+        [
+          "off",
+          "Aus"
+        ]
+      ]
+    },
+    {
+      "key": "hudLine3",
+      "label": "HUD Zeile 3 (unten)",
+      "type": "choice",
+      "default": "off",
+      "reset": 1,
+      "options": [
+        [
+          "brake",
+          "Balken Reibungsbremse"
+        ],
+        [
+          "soc",
+          "HV-Batterie %"
+        ],
+        [
+          "temps",
+          "Öl- + Kühlmitteltemp."
+        ],
+        [
+          "soc_oil",
+          "HV-Batterie % + Öltemp."
+        ],
+        [
+          "soc12",
+          "12V-Batterie %"
+        ],
+        [
+          "headway",
+          "Abstand Vordermann"
+        ],
+        [
+          "gear",
+          "Aktueller Gang (D1-D8)"
+        ],
+        [
+          "off",
+          "Aus"
+        ]
+      ]
+    },
+    {
+      "key": "cabinTempDisplay",
+      "label": "Innentemperatur (links neben Außentemp.)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "hvSocGauge",
+      "label": "HV-Batterie % am Instrument (PHEV)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "cornerRightDisplay",
+      "label": "Anzeige unten rechts",
+      "type": "choice",
+      "default": "auto",
+      "reset": 2,
+      "options": [
+        [
+          "auto",
+          "Auto (12V % / 12V V / Ansaugluft)"
+        ],
+        [
+          "soc12",
+          "12V-Batterie %"
+        ],
+        [
+          "batt",
+          "HV-Batterietemp."
+        ],
+        [
+          "gbx",
+          "Getriebeöltemp."
+        ],
+        [
+          "v12",
+          "12V-Batteriespannung"
+        ],
+        [
+          "iat",
+          "Ansauglufttemp."
+        ],
+        [
+          "soc",
+          "HV-Batterie % (Ecke unten)"
+        ],
+        [
+          "off",
+          "Aus"
+        ]
+      ]
+    },
+    {
+      "key": "cornerLeftDisplay",
+      "label": "Temperaturen unten links",
+      "type": "choice",
+      "default": "oil_cool",
+      "options": [
+        [
+          "oil_cool",
+          "Öl + Kühlmittel"
+        ],
+        [
+          "oil_gbx",
+          "Öl + Getriebeöl"
+        ],
+        [
+          "off",
+          "Aus"
+        ]
+      ]
+    },
+    {
+      "key": "belowSpeedLine1",
+      "label": "Unter Tempo Zeile 1 (oben)",
+      "type": "choice",
+      "default": "off",
+      "reset": 1,
+      "options": [
+        [
+          "efficiency",
+          "Effizienz / Ladeleistung kW"
+        ],
+        [
+          "off",
+          "Aus"
+        ]
+      ]
+    },
+    {
+      "key": "belowSpeedLine2",
+      "label": "Unter Tempo Zeile 2 (unten)",
+      "type": "choice",
+      "default": "off",
+      "reset": 1,
+      "options": [
+        [
+          "power",
+          "Leistung / Drehzahl & Boost"
+        ],
+        [
+          "off",
+          "Aus"
+        ]
+      ]
+    },
+    {
+      "key": "belowSpeedPlate",
+      "label": "Hintergrund der Anzeige unter dem Tempo",
+      "type": "choice",
+      "default": "none",
+      "options": [
+        [
+          "none",
+          "Rahmenlos (ohne Hintergrund)"
+        ],
+        [
+          "glass_light",
+          "Helles Milchglas"
+        ],
+        [
+          "glass_frost",
+          "Rauchglas matt"
+        ],
+        [
+          "glass",
+          "Dunkles Milchglas"
+        ],
+        [
+          "outline_only",
+          "Nur dünner Rahmen"
+        ]
+      ]
+    },
+    {
+      "key": "gearDisplay",
+      "label": "Position Gangziffer",
+      "type": "choice",
+      "default": "off",
+      "reset": 3,
+      "options": [
+        [
+          "off",
+          "Aus (Standard)"
+        ],
+        [
+          "below_speed",
+          "Unter dem Tempo"
+        ],
+        [
+          "next_to_d",
+          "Neben D (unten)"
+        ]
+      ]
+    },
+    {
+      "key": "brakeIndicator",
+      "label": "Anzeige Reibungsbremse",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "bar_num",
+          "Segmente + Balken / g"
+        ],
+        [
+          "bar_only",
+          "Nur Segmente"
+        ],
+        [
+          "off",
+          "Aus"
+        ]
+      ]
+    },
+    {
+      "key": "iceChargeBar",
+      "label": "Ladebalken Verbrenner (PHEV)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "smartAlerts",
+      "label": "Intelligente Warnungen (Reifen / 12V / Getriebe)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "unitSystem",
+      "label": "Einheitensystem",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto (wie Fahrzeug)"
+        ],
+        [
+          "us",
+          "US (mph, MPG, mi/kWh, °F, psi)"
+        ],
+        [
+          "metric",
+          "Metrisch (km/h, l/100km, kWh/100km, °C, bar)"
+        ],
+        [
+          "uk",
+          "UK (mph, MPG UK, mi/kWh, °C, psi)"
+        ]
+      ]
+    },
+    {
+      "key": "tempUnit",
+      "label": "Temperatureinheit",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "F",
+          "Fahrenheit"
+        ],
+        [
+          "C",
+          "Celsius"
+        ]
+      ]
+    },
+    {
+      "key": "evEffUnit",
+      "label": "Einheit Stromverbrauch",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "mi_kwh",
+          "mi/kWh"
+        ],
+        [
+          "kwh_100km",
+          "kWh/100km"
+        ],
+        [
+          "wh_mi",
+          "Wh/mi"
+        ]
+      ]
+    },
+    {
+      "key": "fuelEffUnit",
+      "label": "Einheit Kraftstoffverbrauch",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "mpg_us",
+          "MPG (US)"
+        ],
+        [
+          "mpg_uk",
+          "MPG (UK)"
+        ],
+        [
+          "l_100km",
+          "L/100km"
+        ],
+        [
+          "km_l",
+          "km/L"
+        ]
+      ]
+    },
+    {
+      "key": "pressUnit",
+      "label": "Einheit Ladedruck & Druck",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "psi",
+          "psi"
+        ],
+        [
+          "bar",
+          "bar"
+        ]
+      ]
+    },
+    {
+      "key": "vehicle",
+      "label": "Fahrzeugtyp",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto (BEV / PHEV / Verbrenner erkennen)"
+        ],
+        [
+          "bev",
+          "Reiner Stromer (i4 / iX / iX3)"
+        ],
+        [
+          "phev",
+          "Plug-in-Hybrid (530e / 330e / 45e)"
+        ],
+        [
+          "ice",
+          "Benzin / Diesel"
+        ]
+      ]
+    },
+    {
+      "key": "coldOilC",
+      "label": "Öl warm ab",
+      "type": "number",
+      "unit": "degC",
+      "default": 75,
+      "steps": [
+        65,
+        70,
+        75,
+        80,
+        85
+      ]
+    },
+    {
+      "key": "oilWarnC",
+      "label": "Öl Rot-Warnung",
+      "type": "number",
+      "unit": "degC",
+      "default": 118,
+      "steps": [
+        105,
+        110,
+        115,
+        118,
+        120,
+        125,
+        130,
+        135
+      ]
+    },
+    {
+      "key": "coolantWarnC",
+      "label": "Kühlmittel Rot-Warnung",
+      "type": "number",
+      "unit": "degC",
+      "default": 108,
+      "steps": [
+        95,
+        100,
+        105,
+        108,
+        110,
+        115,
+        120
+      ]
+    },
+    {
+      "key": "gearboxWarnC",
+      "label": "Getriebe Rot-Warnung",
+      "type": "number",
+      "unit": "degC",
+      "default": 105,
+      "steps": [
+        95,
+        100,
+        105,
+        110,
+        115,
+        120
+      ]
+    },
+    {
+      "key": "hudNudgeX",
+      "label": "HUD seitlicher Versatz",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -40,
+        -30,
+        -20,
+        -10,
+        0,
+        10,
+        20,
+        30,
+        40
+      ]
+    },
+    {
+      "key": "hudNudgeY",
+      "label": "HUD Höhenversatz",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -40,
+        -30,
+        -20,
+        -10,
+        0,
+        10,
+        20,
+        30,
+        40
+      ]
+    },
+    {
+      "key": "clusterNudgeX",
+      "label": "Tacho-Anzeige X-Versatz",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -12,
+        -8,
+        -4,
+        0,
+        4,
+        8,
+        12
+      ]
+    },
+    {
+      "key": "clusterNudgeY",
+      "label": "Tacho-Anzeige Y-Versatz",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -12,
+        -8,
+        -4,
+        0,
+        4,
+        8,
+        12
+      ]
+    },
+    {
+      "key": "clusterPauseInSport",
+      "label": "Tachokarte im Sport pausieren",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "callsHudOnly",
+      "label": "Anrufe nur im HUD (Karte bleibt)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "mapHostMode",
+      "label": "Vollbild-CarPlay-Karte",
+      "type": "choice",
+      "default": "fullview_dials",
+      "reset": 5,
+      "options": [
+        [
+          "fullview_dials",
+          "Vollbildkarte (Standard)"
+        ],
+        [
+          "center_panel",
+          "Kleine Karte Mitte (BMW + Widgets & BC)"
+        ],
+        [
+          "native",
+          "Original-Karte (BMW-Instrumente & BC)"
+        ]
+      ]
+    },
+    {
+      "key": "nativeMapZoom",
+      "label": "Zoom kleine Karte / BMW-Karte",
+      "type": "choice",
+      "default": "140",
+      "options": [
+        [
+          "100",
+          "1,0x (weit, Gesamtansicht)"
+        ],
+        [
+          "110",
+          "1.1x"
+        ],
+        [
+          "120",
+          "1.2x"
+        ],
+        [
+          "130",
+          "1.3x"
+        ],
+        [
+          "140",
+          "1,4x (Standard)"
+        ],
+        [
+          "150",
+          "1,5x (am nächsten, 1:1)"
+        ]
+      ]
+    },
+    {
+      "key": "mapBezelFeather",
+      "label": "Breite des Kartenrands (Vollbild)",
+      "type": "choice",
+      "default": "standard",
+      "reset": 5,
+      "options": [
+        [
+          "standard",
+          "Standard 52 px"
+        ],
+        [
+          "tight",
+          "Kompakt 36 px (breitere Karte)"
+        ],
+        [
+          "wide",
+          "Weich 84 px (breiter Rand)"
+        ],
+        [
+          "custom",
+          "Eigene (Pixelwert unten)"
+        ]
+      ]
+    },
+    {
+      "key": "mapBezelFeatherCustomPx",
+      "label": "Eigene Breite des Kartenrands",
+      "type": "number",
+      "unit": "px",
+      "default": 52,
+      "steps": [
+        28,
+        36,
+        44,
+        52,
+        60,
+        68,
+        76,
+        84,
+        96,
+        108,
+        120,
+        130,
+        145,
+        160
+      ]
+    },
+    {
+      "key": "clusterTurnCard",
+      "label": "Abbiegekarte oben Mitte",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "turnCardTriggerM",
+      "label": "Abbiegekarte ab Distanz",
+      "type": "choice",
+      "default": "350",
+      "options": [
+        [
+          "200",
+          "200 m vor dem Abbiegen"
+        ],
+        [
+          "350",
+          "350 m vor dem Abbiegen (Standard)"
+        ],
+        [
+          "500",
+          "500 m vor dem Abbiegen"
+        ],
+        [
+          "800",
+          "800 m vor dem Abbiegen"
+        ],
+        [
+          "always",
+          "Bei Route immer anzeigen"
+        ]
+      ]
+    },
+    {
+      "key": "turnCardAlign",
+      "label": "Abbiegekarte Ausrichtung",
+      "type": "choice",
+      "default": "auto_fit",
+      "options": [
+        [
+          "auto_fit",
+          "Schild automatisch & zentriert (Standard)"
+        ],
+        [
+          "center",
+          "Text im Schild zentrieren"
+        ],
+        [
+          "left",
+          "Linksbündig (klassisch)"
+        ]
+      ]
+    },
+    {
+      "key": "turnCardScale",
+      "label": "Abbiegekarte Größe",
+      "type": "choice",
+      "default": "standard",
+      "options": [
+        [
+          "compact",
+          "Kompakt (85 %)"
+        ],
+        [
+          "standard",
+          "Standard (100%)"
+        ],
+        [
+          "large",
+          "Groß (115 %)"
+        ],
+        [
+          "xlarge",
+          "Sehr groß (130 %)"
+        ]
+      ]
+    },
+    {
+      "key": "turnCardTextOffsetX",
+      "label": "Abbiegekarte Text X-Versatz",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -80,
+        -40,
+        -20,
+        0,
+        20,
+        40,
+        80
+      ]
+    },
+    {
+      "key": "turnCardPlate",
+      "label": "Abbiegekarte Hintergrund",
+      "type": "choice",
+      "default": "glass_light",
+      "reset": 2,
+      "options": [
+        [
+          "glass_light",
+          "Helles Milchglas"
+        ],
+        [
+          "glass_frost",
+          "Rauchglas matt"
+        ],
+        [
+          "glass",
+          "Dunkles Milchglas"
+        ],
+        [
+          "outline_only",
+          "Nur dünner Rahmen"
+        ],
+        [
+          "none",
+          "Rahmenlos (ohne Hintergrund)"
+        ]
+      ]
+    },
+    {
+      "key": "clusterEtaPill",
+      "label": "Ankunftszeit unten",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "etaPillScale",
+      "label": "Ankunftsanzeige Größe",
+      "type": "choice",
+      "default": "standard",
+      "options": [
+        [
+          "compact",
+          "Kompakt (85 %)"
+        ],
+        [
+          "standard",
+          "Standard (100%)"
+        ],
+        [
+          "large",
+          "Groß (115 %)"
+        ],
+        [
+          "xlarge",
+          "Sehr groß (130 %)"
+        ]
+      ]
+    },
+    {
+      "key": "etaPillPlate",
+      "label": "Ankunftsanzeige Hintergrund",
+      "type": "choice",
+      "default": "glass_light",
+      "reset": 2,
+      "options": [
+        [
+          "glass_light",
+          "Helles Milchglas"
+        ],
+        [
+          "glass_frost",
+          "Rauchglas matt"
+        ],
+        [
+          "glass",
+          "Dunkles Milchglas"
+        ],
+        [
+          "outline_only",
+          "Nur dünner Rahmen"
+        ],
+        [
+          "none",
+          "Rahmenlos (ohne Hintergrund)"
+        ]
+      ]
+    },
+    {
+      "key": "clusterSpeedOverlay",
+      "label": "Digitaltacho-Einblendung",
+      "type": "choice",
+      "default": "auto",
+      "reset": 2,
+      "options": [
+        [
+          "auto",
+          "Auto (nur Vollbildkarte)"
+        ],
+        [
+          "on",
+          "Immer anzeigen"
+        ],
+        [
+          "off",
+          "Aus"
+        ]
+      ]
+    },
+    {
+      "key": "speedDisplayOffset",
+      "label": "Tacho-Korrektur",
+      "type": "choice",
+      "default": "0",
+      "options": [
+        [
+          "0",
+          "Echtes Tempo (+0, Standard)"
+        ],
+        [
+          "oem",
+          "Wie BMW-Tacho (+2,5 % +1,5 km/h)"
+        ],
+        [
+          "1",
+          "+1 Einheit"
+        ],
+        [
+          "2",
+          "+2 Einheiten"
+        ],
+        [
+          "3",
+          "+3 Einheiten"
+        ],
+        [
+          "4",
+          "+4 Einheiten"
+        ],
+        [
+          "5",
+          "+5 Einheiten"
+        ],
+        [
+          "6",
+          "+6 Einheiten"
+        ],
+        [
+          "-1",
+          "-1 Einheit"
+        ],
+        [
+          "-2",
+          "-2 Einheiten"
+        ]
+      ]
+    },
+    {
+      "key": "speedFontStyle",
+      "label": "Schriftart Tempo",
+      "type": "choice",
+      "default": "sport",
+      "options": [
+        [
+          "sport",
+          "Sport (YouSheBiaoTiHei)"
+        ],
+        [
+          "oem",
+          "Klassisch BMW"
+        ]
+      ]
+    },
+    {
+      "key": "speedScale",
+      "label": "Tempo Größe",
+      "type": "choice",
+      "default": "standard",
+      "options": [
+        [
+          "compact",
+          "Kompakt (85 %)"
+        ],
+        [
+          "standard",
+          "Standard (100%)"
+        ],
+        [
+          "large",
+          "Groß (115 %)"
+        ],
+        [
+          "xlarge",
+          "Sehr groß (130 %)"
+        ]
+      ]
+    },
+    {
+      "key": "speedPlate",
+      "label": "Tempo Hintergrund",
+      "type": "choice",
+      "default": "none",
+      "options": [
+        [
+          "none",
+          "Rahmenlos (ohne Hintergrund)"
+        ],
+        [
+          "glass_light",
+          "Helles Milchglas"
+        ],
+        [
+          "glass_frost",
+          "Rauchglas matt"
+        ],
+        [
+          "glass",
+          "Dunkles Milchglas"
+        ],
+        [
+          "outline_only",
+          "Nur dünner Rahmen"
+        ]
+      ]
+    },
+    {
+      "key": "turnCardNudgeX",
+      "label": "Abbiegekarte X-Versatz",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -160,
+        -120,
+        -60,
+        -20,
+        0,
+        20,
+        60
+      ]
+    },
+    {
+      "key": "turnCardNudgeY",
+      "label": "Abbiegekarte Y-Versatz",
+      "type": "number",
+      "unit": "px",
+      "default": 100,
+      "steps": [
+        -18,
+        -10,
+        0,
+        10,
+        20,
+        40,
+        80,
+        100,
+        120
+      ]
+    },
+    {
+      "key": "etaPillNudgeX",
+      "label": "Ankunftsanzeige X-Versatz",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -160,
+        -80,
+        -30,
+        0,
+        30,
+        60
+      ]
+    },
+    {
+      "key": "etaPillNudgeY",
+      "label": "Ankunftsanzeige Y-Versatz",
+      "type": "number",
+      "unit": "px",
+      "default": 20,
+      "steps": [
+        -60,
+        -40,
+        -20,
+        0,
+        20,
+        40
+      ]
+    },
+    {
+      "key": "clusterCidLaneNudgeX",
+      "label": "Spurleiste X-Versatz",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -400,
+        -200,
+        -80,
+        -30,
+        0,
+        30,
+        80,
+        200,
+        400
+      ]
+    },
+    {
+      "key": "clusterCidLaneNudgeY",
+      "label": "Spurleiste Y-Versatz",
+      "type": "number",
+      "unit": "px",
+      "default": 20,
+      "steps": [
+        -500,
+        -200,
+        -80,
+        -30,
+        0,
+        20,
+        30,
+        60,
+        100
+      ]
+    },
+    {
+      "key": "speedOverlayNudgeX",
+      "label": "Tempo X-Versatz",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -80,
+        -40,
+        -20,
+        -8,
+        0,
+        8,
+        20,
+        40,
+        80
+      ]
+    },
+    {
+      "key": "speedOverlayNudgeY",
+      "label": "Tempo Y-Versatz",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -60,
+        -30,
+        -15,
+        -5,
+        0,
+        5,
+        15,
+        30,
+        60
+      ]
+    },
+    {
+      "key": "gearNudgeX",
+      "label": "Gangziffer X-Versatz",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -200,
+        -100,
+        -40,
+        0,
+        20,
+        40,
+        80,
+        120
+      ]
+    },
+    {
+      "key": "gearNudgeY",
+      "label": "Gangziffer Y-Versatz",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -200,
+        -100,
+        -40,
+        -10,
+        0,
+        10,
+        40,
+        100
+      ]
+    },
+    {
+      "key": "posTarget",
+      "label": "Widget zum Verschieben",
+      "type": "choice",
+      "default": "turn_card",
+      "options": [
+        [
+          "turn_card",
+          "Abbiegekarte"
+        ],
+        [
+          "eta_pill",
+          "Ankunftsanzeige"
+        ],
+        [
+          "cluster_cid_lane",
+          "Spurleiste im Tacho"
+        ],
+        [
+          "speed_overlay",
+          "Digitaltacho"
+        ],
+        [
+          "gear_d",
+          "Ganganzeige"
+        ],
+        [
+          "hud_all",
+          "Cockpit+ HUD-Führung"
+        ]
+      ]
+    },
+    {
+      "key": "posStep",
+      "label": "Schrittweite",
+      "type": "choice",
+      "default": "10",
+      "options": [
+        [
+          "2",
+          "Fein 2 px"
+        ],
+        [
+          "10",
+          "Standard 10 px"
+        ],
+        [
+          "30",
+          "Schnell 30 px"
+        ]
+      ]
+    },
+    {
+      "key": "demo",
+      "label": "Demodaten",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto (wenn ausgestiegen)"
+        ],
+        [
+          "phev",
+          "Demo PHEV (530e)"
+        ],
+        [
+          "charging",
+          "Demo PHEV lädt"
+        ],
+        [
+          "ice",
+          "Demo Verbrenner (B48 / B58)"
+        ],
+        [
+          "off",
+          "Aus"
+        ]
+      ]
+    }
+  ],
+  "config": {
+    "scaling": {
+      "rpm": {
+        "factor": 0.25,
+        "offset": 0,
+        "invalid": 65535
+      },
+      "speed": {
+        "factor": 0.015625,
+        "offset": 0,
+        "invalid": 65535
+      },
+      "accel": {
+        "factor": 0.002,
+        "offset": -65,
+        "invalid": 65535
+      },
+      "temp": {
+        "factor": 1,
+        "offset": -48,
+        "invalid": 255
+      },
+      "boost": {
+        "factor": 0.01,
+        "offset": 0,
+        "invalid": 255
+      },
+      "batteryTemp": {
+        "factor": 1,
+        "offset": -50,
+        "invalid": 255
+      },
+      "ambient": {
+        "factor": 0.5,
+        "offset": -40,
+        "invalid": 255
+      },
+      "cabin": {
+        "factor": 0.5,
+        "offset": -40,
+        "invalid": 255
+      },
+      "pedal": {
+        "factor": 0.025,
+        "offset": 0,
+        "invalid": 65535
+      },
+      "torque": {
+        "factor": 0.5,
+        "offset": -1023.5,
+        "invalidFrom": 4095
+      }
+    },
+    "dids": {
+      "powerSign": -1,
+      "sme": {
+        "ecu": 7,
+        "hvV": [
+          {
+            "did": "DDB4",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.01,
+            "min": 150,
+            "max": 500,
+            "timeoutMs": 800
+          },
+          {
+            "did": "DD68",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.01,
+            "min": 150,
+            "max": 500,
+            "timeoutMs": 800
+          },
+          {
+            "did": "DD66",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.01,
+            "min": 150,
+            "max": 500,
+            "timeoutMs": 800
+          },
+          {
+            "did": "DDEF",
+            "bytes": 2,
+            "at": 0,
+            "factor": 1,
+            "min": 150,
+            "max": 500,
+            "timeoutMs": 800
+          }
+        ],
+        "hvI": [
+          {
+            "did": "DD69",
+            "bytes": 4,
+            "at": 0,
+            "factor": 0.01,
+            "signed": true,
+            "min": -800,
+            "max": 800,
+            "timeoutMs": 800
+          }
+        ],
+        "soc": [
+          {
+            "did": "DDBC",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.1,
+            "min": 0,
+            "max": 100,
+            "timeoutMs": 1200
+          }
+        ],
+        "cellT": [
+          {
+            "did": "DDC0",
+            "at": 4,
+            "bytes": 2,
+            "factor": 0.01,
+            "signed": true,
+            "min": -40,
+            "max": 80,
+            "timeoutMs": 1200
+          }
+        ]
+      },
+      "dme": {
+        "ecu": 18,
+        "fuelRate": [
+          {
+            "did": "5656",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.00429153,
+            "min": 0,
+            "max": 150,
+            "timeoutMs": 900
+          },
+          {
+            "obd": "5E",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.05,
+            "min": 0,
+            "max": 150,
+            "timeoutMs": 900
+          },
+          {
+            "did": "4521",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.134228,
+            "min": 0,
+            "max": 150,
+            "timeoutMs": 900
+          }
+        ],
+        "v12": [
+          {
+            "did": "F442",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.001,
+            "min": 5,
+            "max": 18,
+            "timeoutMs": 1000
+          },
+          {
+            "ecu": 7,
+            "did": "F442",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.001,
+            "min": 5,
+            "max": 18,
+            "timeoutMs": 1000
+          },
+          {
+            "obd": "42",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.001,
+            "min": 5,
+            "max": 18,
+            "timeoutMs": 1000
+          }
+        ],
+        "iat": [
+          {
+            "did": "F40F",
+            "bytes": 1,
+            "at": 0,
+            "factor": 1,
+            "offset": -40,
+            "min": -40,
+            "max": 150,
+            "timeoutMs": 1000
+          },
+          {
+            "obd": "0F",
+            "bytes": 1,
+            "at": 0,
+            "factor": 1,
+            "offset": -40,
+            "min": -40,
+            "max": 150,
+            "timeoutMs": 1000
+          }
+        ],
+        "oil": [
+          {
+            "obd": "5C",
+            "bytes": 1,
+            "at": 0,
+            "factor": 1,
+            "offset": -40,
+            "min": -40,
+            "max": 170,
+            "timeoutMs": 1000
+          }
+        ]
+      },
+      "egs": {
+        "ecu": 24,
+        "gearboxOil": [
+          {
+            "did": "6000",
+            "bytes": 1,
+            "at": 0,
+            "factor": 1,
+            "offset": -40,
+            "min": -40,
+            "max": 160,
+            "timeoutMs": 1000
+          },
+          {
+            "did": "DA12",
+            "bytes": 1,
+            "at": 0,
+            "factor": 1,
+            "offset": -48,
+            "min": -40,
+            "max": 160,
+            "timeoutMs": 1000
+          }
+        ]
+      }
+    }
+  }
+}
