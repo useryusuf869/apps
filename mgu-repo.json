@@ -21,7 +21,7 @@
       "kind": "app",
       "title": "Cockpit+ Yusuf",
       "description": "Geändert von useryusuf869 (25.12.2026): Tachofarben links/rechts. Basis: Cockpit+ von Hyperionism (GPL-3.0).",
-      "version": "0.10.7",
+      "version": "0.10.8",
       "mguHmi": [
         "ID7"
       ],
@@ -42,7 +42,7 @@
           "--omit-sdk",
           "yusuf_cockpit"
         ],
-        "output": "cockpit/dist/yusuf_cockpit",
+        "output": "cockpit/dist/yusuf_cockpit@{version}.tgz",
         "shared": [
           "cockpit"
         ]

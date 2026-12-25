@@ -2,7 +2,7 @@
   "id": "yusuf_cockpit",
   "title": "Cockpit+ Yusuf",
   "description": "Geändert von useryusuf869 (25.12.2026): Tachofarben links/rechts. Basis: Cockpit+ von Hyperionism (GPL-3.0).",
-  "version": "0.10.7",
+  "version": "0.10.8",
   "autostart": true,
   "license": "GPL-3.0-only",
   "vendor": "idrive7-cockpit-plus",
